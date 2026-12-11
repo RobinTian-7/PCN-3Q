@@ -1,0 +1,20 @@
+# Python / 系统杂项
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.mplconfig/
+.DS_Store
+.venv/
+.claude/
+.vscode/
+
+# 宋余杭的开发仓库 predictive_dendrite 在 GitHub 上是私有仓库，只保留在本地，不公开
+third_party/predictive_dendrite/
+
+# 版权不明的参考文献 PDF 和图片，只保留在本地
+paper/references/
+code/PCN_0/PCN_INTEERACTIVE/41593_2023_1514_Fig2_HTML.png.webp
+
+# 超过 10 MB 的旧版可视化产物，只保留在本地
+code/PCN_0/not_use/pcn_vis.html
+code/PCN_0/not_use/pcn_train.gif

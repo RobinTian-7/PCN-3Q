@@ -1,0 +1,6 @@
+[submodule "third_party/PDM"]
+	path = third_party/PDM
+	url = https://github.com/Bogacz-Group/PDM.git
+[submodule "third_party/PCN-Demo"]
+	path = third_party/PCN-Demo
+	url = https://github.com/MenlinYan/PCN-Demo.git

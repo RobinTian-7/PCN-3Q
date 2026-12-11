@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThreeQ Interactive Demo</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #f4f1eb;
+      --panel: rgba(255, 255, 255, 0.95);
+      --panel-border: rgba(39, 31, 24, 0.08);
+      --ink: #221a13;
+      --muted: #6f665e;
+      --line: rgba(39, 31, 24, 0.08);
+      --blue: #1f6cb0;
+      --red: #ba554b;
+      --gold: #9a7a41;
+      --shadow: 0 12px 32px rgba(46, 33, 17, 0.08);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      color: var(--ink);
+      user-select: none;
+      -webkit-user-select: none;
+      background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.95), transparent 30%),
+        linear-gradient(180deg, #fbfaf7 0%, #efe8dc 100%);
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .stage,
+    .sidebar {
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .stage {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      overflow: hidden;
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 28px 16px;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .status-strip {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(31, 108, 176, 0.12);
+      background: rgba(31, 108, 176, 0.06);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .progress {
+      color: var(--muted);
+      font-size: 13px;
+      font-family: Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      min-height: 560px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #networkSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    #networkSvg text {
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .value-tooltip {
+      position: absolute;
+      transform: translate(-50%, -120%);
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(31, 28, 25, 0.94);
+      color: #fff;
+      font-size: 12px;
+      font-family: Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease;
+    }
+
+    .value-tooltip.visible {
+      opacity: 1;
+    }
+
+    .energy-band,
+    .layer-readouts {
+      border-top: 1px solid var(--line);
+      padding: 16px 18px 18px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    #energyChart {
+      width: 100%;
+      height: 260px;
+      display: block;
+      border-radius: 14px;
+      border: 1px solid rgba(92, 79, 62, 0.08);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.26), rgba(255,255,255,0.08)),
+        repeating-linear-gradient(0deg, rgba(92,79,62,0.06) 0, rgba(92,79,62,0.06) 1px, transparent 1px, transparent 28px);
+    }
+
+    .layer-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .layer-card {
+      border: 1px solid rgba(39, 31, 24, 0.08);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.96);
+      min-width: 0;
+    }
+
+    .layer-card h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .mono {
+      font-family: Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .sidebar {
+      padding: 18px;
+      overflow: auto;
+    }
+
+    .panel {
+      border: 1px solid rgba(39, 31, 24, 0.08);
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .panel summary {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 650;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    .panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .panel summary::after {
+      content: "+";
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .panel[open] summary::after {
+      content: "-";
+    }
+
+    .panel-body {
+      padding-top: 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .row.one {
+      grid-template-columns: 1fr;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(39, 31, 24, 0.12);
+      padding: 10px 11px;
+      background: #fafaf8;
+      color: var(--ink);
+      font-family: Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--blue);
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      font-size: 13px;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .button-row.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 12px 12px;
+      cursor: pointer;
+      background: var(--blue);
+      color: white;
+      font-weight: 650;
+      transition: transform 120ms ease, opacity 120ms ease, background 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: #1f1f20;
+    }
+
+    button.ghost {
+      background: rgba(31, 108, 176, 0.06);
+      border-color: rgba(31, 108, 176, 0.14);
+      color: var(--blue);
+    }
+
+    button.warn {
+      background: rgba(186, 85, 75, 0.08);
+      border-color: rgba(186, 85, 75, 0.14);
+      color: var(--red);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .dim-list,
+    .target-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .dim-item,
+    .target-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dim-item span,
+    .target-item span {
+      min-width: 56px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .selected-node {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mini {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .footer-note {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .svg-anim {
+      transition:
+        cx 180ms ease,
+        cy 180ms ease,
+        x 180ms ease,
+        y 180ms ease,
+        x1 180ms ease,
+        y1 180ms ease,
+        x2 180ms ease,
+        y2 180ms ease,
+        stroke 180ms ease,
+        stroke-width 180ms ease,
+        fill 180ms ease,
+        opacity 180ms ease;
+    }
+
+    @media (max-width: 1100px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="stage">
+      <div class="stage-header">
+        <div>
+          <h1 class="title">ThreeQ Interactive</h1>
+          <p class="subtitle">浏览器内复刻 <code>ThreeQ_predictive_demo.py</code>，并把 <code>x / u / vf / vb / ef / eb</code> 全部可视化。</p>
+        </div>
+        <div class="status-strip">
+          <div class="badge" id="phaseBadge">Idle</div>
+          <div class="badge" id="energyBadge">Energy 0.0000</div>
+          <div class="progress" id="progressText">0 / 0</div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <svg id="networkSvg" viewBox="0 0 920 620" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="value-tooltip" id="valueTooltip"></div>
+      </div>
+
+      <div class="energy-band">
+        <h2 class="section-title">Energy</h2>
+        <svg id="energyChart" viewBox="0 0 1200 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="footer-note">Predict 会重置自由状态并夹住输入层；Learn 会夹住输入层与目标输出层，同时保留隐藏层当前状态，和 Python demo 的流程一致。</div>
+      </div>
+
+      <div class="layer-readouts">
+        <div class="layer-grid" id="layerGrid"></div>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <details class="panel" open>
+        <summary>Run</summary>
+        <div class="panel-body">
+          <div class="button-row">
+            <button id="stepBtn" class="ghost">Step</button>
+            <button id="predictBtn">Predict</button>
+            <button id="learnBtn" class="secondary">Learn</button>
+            <button id="epochBtn">Run Epoch</button>
+          </div>
+          <div class="row">
+            <label>
+              Epochs
+              <input id="epochInput" type="number" min="1" max="500" value="30">
+            </label>
+            <label style="align-content:end;">
+              <span style="visibility:hidden;">Auto</span>
+              <button id="autoTrainBtn">Auto Train</button>
+            </label>
+          </div>
+          <div class="button-row three">
+            <button id="pauseBtn" class="ghost">Pause</button>
+            <button id="resumeBtn" class="ghost">Resume</button>
+            <button id="stopBtn" class="warn">Stop</button>
+          </div>
+          <div class="row">
+            <label>
+              Iterations
+              <input id="iterInput" type="number" min="1" max="500" value="100">
+            </label>
+            <label>
+              Speed (iter/s)
+              <input id="speedInput" type="number" min="1" max="60" value="10">
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              w_lr
+              <input id="wLrInput" type="number" min="0.0001" max="1" step="0.001" value="0.05">
+            </label>
+            <label>
+              vf_coeff
+              <input id="vfCoeffInput" type="number" min="0" max="1" step="0.05" value="0.5">
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              update_ws / predict
+              <input id="updateWsPredictInput" type="number" min="0" max="20" value="0">
+            </label>
+            <label>
+              update_ws / learn
+              <input id="updateWsLearnInput" type="number" min="0" max="20" value="1">
+            </label>
+          </div>
+          <div class="toggle-row">
+            <span>Show weight lines</span>
+            <input id="weightToggle" type="checkbox" checked>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary>Refresh</summary>
+        <div class="panel-body">
+          <div class="row">
+            <label>
+              Free x init
+              <select id="refreshMode">
+                <option value="cold">Cold start</option>
+                <option value="random">Random init</option>
+              </select>
+            </label>
+            <label>
+              Seed
+              <input id="seedInput" type="number" value="710">
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              Rand min
+              <input id="randMinInput" type="number" step="0.1" value="-0.5">
+            </label>
+            <label>
+              Rand max
+              <input id="randMaxInput" type="number" step="0.1" value="0.5">
+            </label>
+          </div>
+          <div class="toggle-row">
+            <span>Gate hidden x by u</span>
+            <input id="xGateToggle" type="checkbox" checked>
+          </div>
+          <div class="button-row">
+            <button id="resetBtn" class="ghost">Reset Network</button>
+            <button id="clearEnergyBtn" class="ghost">Clear Energy</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary>Targets</summary>
+        <div class="panel-body">
+          <div class="target-list" id="targetEditor"></div>
+          <div class="button-row">
+            <button id="copyOutputBtn" class="ghost">Copy Output</button>
+            <button id="zeroTargetBtn" class="ghost">Zero Target</button>
+          </div>
+          <div class="footer-note">Learn 阶段会把这里的值夹到输出层。</div>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary>Structure</summary>
+        <div class="panel-body">
+          <div class="dim-list" id="dimsEditor"></div>
+          <div class="button-row three">
+            <button id="addLayerBtn" class="ghost">Add Layer</button>
+            <button id="removeLayerBtn" class="ghost">Remove Layer</button>
+            <button id="applyDimsBtn" class="secondary">Apply</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary>ThreeQ Config</summary>
+        <div class="panel-body">
+          <div class="row">
+            <label>
+              update_u_with
+              <select id="updateUSelect">
+                <option value="mean" selected>mean</option>
+                <option value="increment">increment</option>
+              </select>
+            </label>
+            <label>
+              update_xs_scheme
+              <select id="updateSchemeSelect">
+                <option value="all_at_once" selected>all_at_once</option>
+                <option value="one_by_one">one_by_one</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              e_come_from
+              <select id="eComeFromSelect">
+                <option value="x" selected>x</option>
+                <option value="u">u</option>
+              </select>
+            </label>
+            <label>
+              increment
+              <input id="incrementInput" type="number" min="0" max="2" step="0.01" value="0.1">
+            </label>
+          </div>
+          <div class="toggle-row">
+            <span>Apply v coeff on e</span>
+            <input id="applyVCoeffToggle" type="checkbox" checked>
+          </div>
+          <div class="toggle-row">
+            <span>Gate v by v</span>
+            <input id="vGateToggle" type="checkbox">
+          </div>
+          <div class="toggle-row">
+            <span>Gate post by post_x</span>
+            <input id="postGateXToggle" type="checkbox" checked>
+          </div>
+          <div class="toggle-row">
+            <span>Gate post by post_v</span>
+            <input id="postGateVToggle" type="checkbox">
+          </div>
+          <div class="toggle-row">
+            <span>Gate post_v by post_v</span>
+            <input id="postVGatedToggle" type="checkbox">
+          </div>
+          <div class="toggle-row">
+            <span>Gate learn u by initial u</span>
+            <input id="learnGateInitialUToggle" type="checkbox">
+          </div>
+          <div class="footer-note">这里保留原始 ThreeQ 语义：当 <code>Gate hidden x by u</code> 打开时，隐藏层按 <code>x = u * gate(u)</code> 更新。所以 <code>u</code> 变成负值时，<code>x</code> 会停在 0；下一层 <code>vf</code> 会在下一次 inference iter 基于新的 <code>x</code> 重算。</div>
+        </div>
+      </details>
+
+      <details class="panel" open>
+        <summary>Selected Node</summary>
+        <div class="panel-body">
+          <div class="selected-node">
+            <div class="mini" id="selectedNodeLabel">Layer 0 · Node 0</div>
+            <div class="row">
+              <label>
+                x / u value
+                <input id="nodeValueInput" type="number" step="0.01" value="0">
+              </label>
+              <label>
+                Manual clamp
+                <select id="nodeClampSelect">
+                  <option value="free">Free</option>
+                  <option value="clamped">Clamped</option>
+                </select>
+              </label>
+            </div>
+            <div class="mini" id="selectedNodeState">Effective: free</div>
+            <div class="mini" id="selectedNodeTargetState">Target: output layer only</div>
+          </div>
+        </div>
+      </details>
+    </aside>
+  </div>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    const DEFAULTS = {
+      dims: [1, 1, 1],
+      wLr: 0.05,
+      vfCoeff: 0.5,
+      inferenceIterations: 100,
+      epochCount: 30,
+      speed: 10,
+      seed: 710,
+      randMin: -0.5,
+      randMax: 0.5,
+      refreshMode: "cold",
+      showWeights: true,
+      updateWsPredict: 0,
+      updateWsLearn: 1,
+      updateUWith: "mean",
+      updateXsScheme: "all_at_once",
+      eComeFrom: "x",
+      increment: 0.1,
+      applyVCoeffOnE: true,
+      xGate: true,
+      vGate: false,
+      postGateX: true,
+      postGateV: false,
+      postVGated: false,
+      learnGateInitialU: false,
+    };
+
+    class SeededRandom {
+      constructor(seed) {
+        this.seed = (Number(seed) || 1) >>> 0;
+      }
+
+      next() {
+        this.seed = (1664525 * this.seed + 1013904223) >>> 0;
+        return this.seed / 4294967296;
+      }
+
+      between(min, max) {
+        return min + (max - min) * this.next();
+      }
+    }
+
+    function gateScalar(value) {
+      return value > 0 ? 1 : 0;
+    }
+
+    function makeLayerArrays(dims) {
+      return dims.map((dim) => new Float32Array(dim));
+    }
+
+    function finiteOrFallback(value, fallback) {
+      const number = Number(value);
+      return Number.isFinite(number) ? number : fallback;
+    }
+
+    function sizedVector(size, previous, fillValue) {
+      return Array.from({ length: size }, (_, index) => {
+        if (previous && index < previous.length) {
+          return finiteOrFallback(previous[index], fillValue);
+        }
+        return fillValue;
+      });
+    }
+
+    function makeClampGrid(dims, previous) {
+      return dims.map((dim, layer) =>
+        Array.from({ length: dim }, (_, index) =>
+          Boolean(previous && previous[layer] && previous[layer][index])
+        )
+      );
+    }
+
+    function matrixVectorMul(weight, rows, cols, vector) {
+      const output = new Float32Array(rows);
+      for (let row = 0; row < rows; row += 1) {
+        let sum = 0;
+        for (let col = 0; col < cols; col += 1) {
+          sum += weight[row * cols + col] * vector[col];
+        }
+        output[row] = sum;
+      }
+      return output;
+    }
+
+    function mseVec(a, b) {
+      if (!a || !b || !a.length || !b.length || a.length !== b.length) {
+        return 0;
+      }
+      let total = 0;
+      for (let index = 0; index < a.length; index += 1) {
+        const diff = a[index] - b[index];
+        total += diff * diff;
+      }
+      return total / a.length;
+    }
+
+    function addOuterProductInPlace(weight, rows, cols, pre, post, lr) {
+      for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < cols; col += 1) {
+          weight[row * cols + col] += lr * pre[col] * post[row];
+        }
+      }
+    }
+
+    class ThreeQDemoModel {
+      constructor(config) {
+        this.resetConfig(config);
+      }
+
+      resetConfig(config) {
+        this.dims = config.dims.map((dim) => Math.max(1, Number(dim) || 1));
+        this.numLayers = this.dims.length;
+        this.seed = Number(config.seed) || DEFAULTS.seed;
+        this.wLr = Number(config.wLr) || DEFAULTS.wLr;
+        this.vfCoeff = Number.isFinite(Number(config.vfCoeff))
+          ? Number(config.vfCoeff)
+          : DEFAULTS.vfCoeff;
+        this.vbCoeff = 1 - this.vfCoeff;
+        this.isApplyVCoeffOnE = Boolean(config.isApplyVCoeffOnE);
+        this.isXGatedByU = Boolean(config.isXGatedByU);
+        this.isVGatedByV = Boolean(config.isVGatedByV);
+        this.isPostGatedByPostX = Boolean(config.isPostGatedByPostX);
+        this.isPostVGatedByPostV = Boolean(config.isPostVGatedByPostV);
+        this.isPostGatedByPostV = Boolean(config.isPostGatedByPostV);
+        this.eComeFrom = config.eComeFrom === "u" ? "u" : "x";
+        this.updateXsScheme =
+          config.updateXsScheme === "one_by_one" ? "one_by_one" : "all_at_once";
+        this.isUpdateUGatedByItsInitialValueWhenLearn = Boolean(
+          config.isUpdateUGatedByItsInitialValueWhenLearn
+        );
+        this.updateUWith = config.updateUWith === "increment" ? "increment" : "mean";
+        this.incrementWhenUpdateUWithIncrement = Number.isFinite(
+          Number(config.incrementWhenUpdateUWithIncrement)
+        )
+          ? Number(config.incrementWhenUpdateUWithIncrement)
+          : DEFAULTS.increment;
+        this.forwardWeights = [];
+        this.backwardWeights = [];
+        this.rand = new SeededRandom(this.seed);
+        this.resetStates();
+        this.initWeights();
+      }
+
+      resetStates() {
+        this.xs = makeLayerArrays(this.dims);
+        this.us = makeLayerArrays(this.dims);
+        this.vfs = makeLayerArrays(this.dims);
+        this.vbs = makeLayerArrays(this.dims);
+        this.efs = makeLayerArrays(this.dims);
+        this.ebs = makeLayerArrays(this.dims);
+      }
+
+      initWeights() {
+        this.forwardWeights = [];
+        this.backwardWeights = [];
+        this.rand = new SeededRandom(this.seed);
+        for (let layer = 0; layer < this.numLayers - 1; layer += 1) {
+          const rows = this.dims[layer + 1];
+          const cols = this.dims[layer];
+
+          const forward = new Float32Array(rows * cols);
+          const forwardBound = 1 / Math.sqrt(Math.max(1, cols));
+          for (let index = 0; index < forward.length; index += 1) {
+            forward[index] = this.rand.between(-forwardBound, forwardBound);
+          }
+          this.forwardWeights.push(forward);
+
+          const backward = new Float32Array(cols * rows);
+          const backwardBound = 1 / Math.sqrt(Math.max(1, rows));
+          for (let index = 0; index < backward.length; index += 1) {
+            backward[index] = this.rand.between(-backwardBound, backwardBound);
+          }
+          this.backwardWeights.push(backward);
+        }
+        this.resetStates();
+        this.updateVs();
+      }
+
+      applyConfig(config) {
+        this.wLr = Number(config.wLr) || this.wLr;
+        this.vfCoeff = Number.isFinite(Number(config.vfCoeff))
+          ? Number(config.vfCoeff)
+          : this.vfCoeff;
+        this.vbCoeff = 1 - this.vfCoeff;
+        this.isApplyVCoeffOnE = Boolean(config.isApplyVCoeffOnE);
+        this.isXGatedByU = Boolean(config.isXGatedByU);
+        this.isVGatedByV = Boolean(config.isVGatedByV);
+        this.isPostGatedByPostX = Boolean(config.isPostGatedByPostX);
+        this.isPostVGatedByPostV = Boolean(config.isPostVGatedByPostV);
+        this.isPostGatedByPostV = Boolean(config.isPostGatedByPostV);
+        this.eComeFrom = config.eComeFrom === "u" ? "u" : "x";
+        this.updateXsScheme =
+          config.updateXsScheme === "one_by_one" ? "one_by_one" : "all_at_once";
+        this.isUpdateUGatedByItsInitialValueWhenLearn = Boolean(
+          config.isUpdateUGatedByItsInitialValueWhenLearn
+        );
+        this.updateUWith = config.updateUWith === "increment" ? "increment" : "mean";
+        this.incrementWhenUpdateUWithIncrement = Number.isFinite(
+          Number(config.incrementWhenUpdateUWithIncrement)
+        )
+          ? Number(config.incrementWhenUpdateUWithIncrement)
+          : this.incrementWhenUpdateUWithIncrement;
+      }
+
+      getLs({ isIncludeLastLayer, isIncludeFirstLayer }) {
+        const layers = [];
+        for (let layer = 1; layer < this.numLayers - 1; layer += 1) {
+          layers.push(layer);
+        }
+        if (isIncludeLastLayer) {
+          layers.push(this.numLayers - 1);
+        }
+        if (isIncludeFirstLayer) {
+          layers.push(0);
+        }
+        return Array.from(new Set(layers)).sort((a, b) => a - b);
+      }
+
+      updateVs({ forwardLs = null, backwardLs = null } = {}) {
+        const forwardLayers =
+          forwardLs ?? Array.from({ length: this.numLayers - 1 }, (_, index) => index);
+        const backwardLayers =
+          backwardLs ??
+          Array.from({ length: this.numLayers - 1 }, (_, index) => this.numLayers - 1 - index);
+
+        for (const layer of forwardLayers) {
+          if (layer < 0 || layer >= this.numLayers - 1) {
+            continue;
+          }
+          const rows = this.dims[layer + 1];
+          const cols = this.dims[layer];
+          const output = matrixVectorMul(
+            this.forwardWeights[layer],
+            rows,
+            cols,
+            this.xs[layer]
+          );
+          if (layer !== this.numLayers - 2 && this.isVGatedByV) {
+            for (let index = 0; index < output.length; index += 1) {
+              output[index] *= gateScalar(output[index]);
+            }
+          }
+          this.vfs[layer + 1] = output;
+        }
+
+        for (const layer of backwardLayers) {
+          if (layer <= 0 || layer >= this.numLayers) {
+            continue;
+          }
+          const rows = this.dims[layer - 1];
+          const cols = this.dims[layer];
+          const output = matrixVectorMul(
+            this.backwardWeights[layer - 1],
+            rows,
+            cols,
+            this.xs[layer]
+          );
+          if (layer !== 1 && this.isVGatedByV) {
+            for (let index = 0; index < output.length; index += 1) {
+              output[index] *= gateScalar(output[index]);
+            }
+          }
+          this.vbs[layer - 1] = output;
+        }
+      }
+
+      updateX(
+        layer,
+        {
+          fromVs = ["f", "b"],
+          isXGatedByU = false,
+          isUpdateUGatedByItsInitialValue = false,
+          effectiveClamp = null,
+        } = {}
+      ) {
+        const currentU = this.us[layer];
+        const nextU = new Float32Array(currentU.length);
+
+        for (let index = 0; index < currentU.length; index += 1) {
+          if (this.updateUWith === "mean") {
+            let value = 0;
+            let coeff = 0;
+            if (fromVs.includes("f")) {
+              value += this.vfs[layer][index] * this.vfCoeff;
+              coeff += this.vfCoeff;
+            }
+            if (fromVs.includes("b")) {
+              value += this.vbs[layer][index] * this.vbCoeff;
+              coeff += this.vbCoeff;
+            }
+            let proposed = coeff === 0 ? currentU[index] : value / coeff;
+            if (isUpdateUGatedByItsInitialValue) {
+              const active = gateScalar(currentU[index]);
+              proposed = proposed * active + currentU[index] * (1 - active);
+            }
+            nextU[index] = proposed;
+          } else {
+            const ef = this.vfCoeff * (currentU[index] - this.vfs[layer][index]);
+            const eb = this.vbCoeff * (currentU[index] - this.vbs[layer][index]);
+            nextU[index] =
+              currentU[index] +
+              this.incrementWhenUpdateUWithIncrement *
+                ((fromVs.includes("f") ? -ef : 0) -
+                  (fromVs.includes("b") ? gateScalar(currentU[index]) * eb : 0));
+          }
+        }
+
+        for (let index = 0; index < currentU.length; index += 1) {
+          if (effectiveClamp && effectiveClamp[layer] && effectiveClamp[layer][index]) {
+            continue;
+          }
+          this.us[layer][index] = nextU[index];
+          let nextX = nextU[index];
+          if (isXGatedByU) {
+            nextX *= gateScalar(nextU[index]);
+          }
+          this.xs[layer][index] = nextX;
+        }
+      }
+
+      updateXs({
+        isIncludeLastLayer = true,
+        isIncludeFirstLayer = false,
+        ls = null,
+        effectiveClamp = null,
+        isUpdateUGatedByItsInitialValue = false,
+      } = {}) {
+        const layers =
+          ls ??
+          this.getLs({
+            isIncludeLastLayer,
+            isIncludeFirstLayer,
+          });
+
+        for (const layer of layers) {
+          const options = {
+            effectiveClamp,
+            isUpdateUGatedByItsInitialValue,
+          };
+          if (layer === this.numLayers - 1) {
+            options.fromVs = ["f"];
+          } else if (layer === 0) {
+            options.fromVs = ["b"];
+          } else {
+            options.fromVs = ["f", "b"];
+            options.isXGatedByU = this.isXGatedByU;
+          }
+          this.updateX(layer, options);
+        }
+      }
+
+      updateWs() {
+        for (let layer = 0; layer < this.numLayers - 1; layer += 1) {
+          const rows = this.dims[layer + 1];
+          const cols = this.dims[layer];
+          const pre = this.xs[layer];
+          const postX = this.xs[layer + 1];
+          const postU = this.us[layer + 1];
+          const postV = new Float32Array(this.vfs[layer + 1]);
+
+          if (layer !== this.numLayers - 2 && this.isPostVGatedByPostV) {
+            for (let index = 0; index < postV.length; index += 1) {
+              postV[index] *= gateScalar(postV[index]);
+            }
+          }
+
+          const ef = new Float32Array(rows);
+          for (let index = 0; index < rows; index += 1) {
+            ef[index] =
+              (this.eComeFrom === "x"
+                ? postX[index] - postV[index]
+                : postU[index] - postV[index]) *
+              (this.isApplyVCoeffOnE ? 2 * this.vfCoeff : 1);
+          }
+          this.efs[layer + 1] = ef;
+
+          const post = new Float32Array(ef);
+          if (layer !== this.numLayers - 2) {
+            for (let index = 0; index < rows; index += 1) {
+              if (this.isPostGatedByPostX) {
+                post[index] *= gateScalar(postX[index]);
+              }
+              if (this.isPostGatedByPostV) {
+                post[index] *= gateScalar(postV[index]);
+              }
+            }
+          }
+          addOuterProductInPlace(this.forwardWeights[layer], rows, cols, pre, post, this.wLr);
+        }
+
+        for (let layer = 1; layer < this.numLayers; layer += 1) {
+          const rows = this.dims[layer - 1];
+          const cols = this.dims[layer];
+          const pre = this.xs[layer];
+          const postX = this.xs[layer - 1];
+          const postU = this.us[layer - 1];
+          const postV = new Float32Array(this.vbs[layer - 1]);
+
+          if (layer !== 1 && this.isPostVGatedByPostV) {
+            for (let index = 0; index < postV.length; index += 1) {
+              postV[index] *= gateScalar(postV[index]);
+            }
+          }
+
+          const eb = new Float32Array(rows);
+          for (let index = 0; index < rows; index += 1) {
+            eb[index] =
+              (this.eComeFrom === "x"
+                ? postX[index] - postV[index]
+                : postU[index] - postV[index]) *
+              (this.isApplyVCoeffOnE ? 2 * this.vbCoeff : 1);
+          }
+          this.ebs[layer - 1] = eb;
+
+          const post = new Float32Array(eb);
+          if (layer !== 1) {
+            for (let index = 0; index < rows; index += 1) {
+              if (this.isPostGatedByPostX) {
+                post[index] *= gateScalar(postX[index]);
+              }
+              if (this.isPostGatedByPostV) {
+                post[index] *= gateScalar(postV[index]);
+              }
+            }
+          }
+          addOuterProductInPlace(this.backwardWeights[layer - 1], rows, cols, pre, post, this.wLr);
+        }
+      }
+
+      randomizeFreeState({ effectiveClamp, min, max }) {
+        const lower = Math.min(Number(min), Number(max));
+        const upper = Math.max(Number(min), Number(max));
+        const rng = new SeededRandom(this.seed + 97);
+        for (let layer = 0; layer < this.numLayers; layer += 1) {
+          for (let index = 0; index < this.dims[layer]; index += 1) {
+            if (effectiveClamp[layer][index]) {
+              continue;
+            }
+            const value = rng.between(lower, upper);
+            this.xs[layer][index] = value;
+            this.us[layer][index] = value;
+          }
+        }
+      }
+
+      setLayerValues(
+        layer,
+        values,
+        {
+          setX = true,
+          setU = true,
+          shouldUpdate = true,
+        } = {}
+      ) {
+        for (let index = 0; index < this.dims[layer]; index += 1) {
+          const value = Number(values[index]) || 0;
+          if (setX) {
+            this.xs[layer][index] = value;
+          }
+          if (setU) {
+            this.us[layer][index] = value;
+          }
+        }
+        if (shouldUpdate) {
+          this.updateVs();
+        }
+      }
+
+      energy() {
+        let total = 0;
+        for (let layer = 0; layer < this.numLayers - 1; layer += 1) {
+          total += mseVec(this.xs[layer], this.vfs[layer]);
+        }
+        for (let layer = 1; layer < this.numLayers; layer += 1) {
+          total += mseVec(this.xs[layer], this.vbs[layer]);
+        }
+        return total;
+      }
+
+      layerEnergies() {
+        return this.dims.map((_, layer) => {
+          const forwardEnergy =
+            layer < this.numLayers - 1 ? mseVec(this.xs[layer], this.vfs[layer]) : 0;
+          const backwardEnergy =
+            layer > 0 ? mseVec(this.xs[layer], this.vbs[layer]) : 0;
+          return forwardEnergy + backwardEnergy;
+        });
+      }
+    }
+
+    const state = {
+      dims: DEFAULTS.dims.slice(),
+      wLr: DEFAULTS.wLr,
+      vfCoeff: DEFAULTS.vfCoeff,
+      inferenceIterations: DEFAULTS.inferenceIterations,
+      epochCount: DEFAULTS.epochCount,
+      speed: DEFAULTS.speed,
+      seed: DEFAULTS.seed,
+      randMin: DEFAULTS.randMin,
+      randMax: DEFAULTS.randMax,
+      refreshMode: DEFAULTS.refreshMode,
+      showWeights: DEFAULTS.showWeights,
+      updateWsPredict: DEFAULTS.updateWsPredict,
+      updateWsLearn: DEFAULTS.updateWsLearn,
+      updateUWith: DEFAULTS.updateUWith,
+      updateXsScheme: DEFAULTS.updateXsScheme,
+      eComeFrom: DEFAULTS.eComeFrom,
+      increment: DEFAULTS.increment,
+      applyVCoeffOnE: DEFAULTS.applyVCoeffOnE,
+      xGate: DEFAULTS.xGate,
+      vGate: DEFAULTS.vGate,
+      postGateX: DEFAULTS.postGateX,
+      postGateV: DEFAULTS.postGateV,
+      postVGated: DEFAULTS.postVGated,
+      learnGateInitialU: DEFAULTS.learnGateInitialU,
+      manualClamps: [],
+      targets: [2],
+      selectedNode: { layer: 0, index: 0 },
+      phase: "idle",
+      progressCurrent: 0,
+      progressTotal: 0,
+      queue: [],
+      timer: null,
+      runKind: null,
+      autoRemaining: 0,
+      energyHistory: [],
+      drag: null,
+      lastRunMode: "predict",
+      activeMode: null,
+    };
+
+    const dom = {
+      svg: document.getElementById("networkSvg"),
+      tooltip: document.getElementById("valueTooltip"),
+      phaseBadge: document.getElementById("phaseBadge"),
+      energyBadge: document.getElementById("energyBadge"),
+      progressText: document.getElementById("progressText"),
+      layerGrid: document.getElementById("layerGrid"),
+      dimsEditor: document.getElementById("dimsEditor"),
+      targetEditor: document.getElementById("targetEditor"),
+      iterInput: document.getElementById("iterInput"),
+      epochInput: document.getElementById("epochInput"),
+      speedInput: document.getElementById("speedInput"),
+      wLrInput: document.getElementById("wLrInput"),
+      vfCoeffInput: document.getElementById("vfCoeffInput"),
+      updateWsPredictInput: document.getElementById("updateWsPredictInput"),
+      updateWsLearnInput: document.getElementById("updateWsLearnInput"),
+      seedInput: document.getElementById("seedInput"),
+      randMinInput: document.getElementById("randMinInput"),
+      randMaxInput: document.getElementById("randMaxInput"),
+      refreshMode: document.getElementById("refreshMode"),
+      weightToggle: document.getElementById("weightToggle"),
+      xGateToggle: document.getElementById("xGateToggle"),
+      updateUSelect: document.getElementById("updateUSelect"),
+      updateSchemeSelect: document.getElementById("updateSchemeSelect"),
+      eComeFromSelect: document.getElementById("eComeFromSelect"),
+      incrementInput: document.getElementById("incrementInput"),
+      applyVCoeffToggle: document.getElementById("applyVCoeffToggle"),
+      vGateToggle: document.getElementById("vGateToggle"),
+      postGateXToggle: document.getElementById("postGateXToggle"),
+      postGateVToggle: document.getElementById("postGateVToggle"),
+      postVGatedToggle: document.getElementById("postVGatedToggle"),
+      learnGateInitialUToggle: document.getElementById("learnGateInitialUToggle"),
+      selectedNodeLabel: document.getElementById("selectedNodeLabel"),
+      selectedNodeState: document.getElementById("selectedNodeState"),
+      selectedNodeTargetState: document.getElementById("selectedNodeTargetState"),
+      nodeValueInput: document.getElementById("nodeValueInput"),
+      nodeClampSelect: document.getElementById("nodeClampSelect"),
+      energyChart: document.getElementById("energyChart"),
+      stepBtn: document.getElementById("stepBtn"),
+      predictBtn: document.getElementById("predictBtn"),
+      learnBtn: document.getElementById("learnBtn"),
+      epochBtn: document.getElementById("epochBtn"),
+      autoTrainBtn: document.getElementById("autoTrainBtn"),
+      pauseBtn: document.getElementById("pauseBtn"),
+      resumeBtn: document.getElementById("resumeBtn"),
+      stopBtn: document.getElementById("stopBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      clearEnergyBtn: document.getElementById("clearEnergyBtn"),
+      copyOutputBtn: document.getElementById("copyOutputBtn"),
+      zeroTargetBtn: document.getElementById("zeroTargetBtn"),
+      addLayerBtn: document.getElementById("addLayerBtn"),
+      removeLayerBtn: document.getElementById("removeLayerBtn"),
+      applyDimsBtn: document.getElementById("applyDimsBtn"),
+    };
+
+    function applyRuntimeConfigToModel() {
+      if (!state.model) {
+        return;
+      }
+      state.model.applyConfig({
+        wLr: state.wLr,
+        vfCoeff: state.vfCoeff,
+        isApplyVCoeffOnE: state.applyVCoeffOnE,
+        isXGatedByU: state.xGate,
+        isVGatedByV: state.vGate,
+        isPostGatedByPostX: state.postGateX,
+        isPostVGatedByPostV: state.postVGated,
+        isPostGatedByPostV: state.postGateV,
+        eComeFrom: state.eComeFrom,
+        updateXsScheme: state.updateXsScheme,
+        isUpdateUGatedByItsInitialValueWhenLearn: state.learnGateInitialU,
+        updateUWith: state.updateUWith,
+        incrementWhenUpdateUWithIncrement: state.increment,
+      });
+    }
+
+    function syncConfigFromInputs() {
+      state.inferenceIterations = Math.max(1, Number(dom.iterInput.value) || 1);
+      state.epochCount = Math.max(1, Number(dom.epochInput.value) || 1);
+      state.speed = Math.max(1, Number(dom.speedInput.value) || 1);
+      state.wLr = Number(dom.wLrInput.value) || state.wLr;
+      state.vfCoeff = Number.isFinite(Number(dom.vfCoeffInput.value))
+        ? Number(dom.vfCoeffInput.value)
+        : state.vfCoeff;
+      state.updateWsPredict = Math.max(0, Number(dom.updateWsPredictInput.value) || 0);
+      state.updateWsLearn = Math.max(0, Number(dom.updateWsLearnInput.value) || 0);
+      state.seed = Number(dom.seedInput.value) || state.seed;
+      state.randMin = Number(dom.randMinInput.value);
+      state.randMax = Number(dom.randMaxInput.value);
+      state.refreshMode = dom.refreshMode.value;
+      state.showWeights = dom.weightToggle.checked;
+      state.xGate = dom.xGateToggle.checked;
+      state.updateUWith = dom.updateUSelect.value;
+      state.updateXsScheme = dom.updateSchemeSelect.value;
+      state.eComeFrom = dom.eComeFromSelect.value;
+      state.increment = Number(dom.incrementInput.value) || state.increment;
+      state.applyVCoeffOnE = dom.applyVCoeffToggle.checked;
+      state.vGate = dom.vGateToggle.checked;
+      state.postGateX = dom.postGateXToggle.checked;
+      state.postGateV = dom.postGateVToggle.checked;
+      state.postVGated = dom.postVGatedToggle.checked;
+      state.learnGateInitialU = dom.learnGateInitialUToggle.checked;
+      applyRuntimeConfigToModel();
+    }
+
+    function ensureSelectedNode() {
+      const maxLayer = state.dims.length - 1;
+      state.selectedNode.layer = Math.min(state.selectedNode.layer, maxLayer);
+      state.selectedNode.index = Math.min(
+        state.selectedNode.index,
+        state.dims[state.selectedNode.layer] - 1
+      );
+    }
+
+    function getCurrentInputValues() {
+      return state.model ? Array.from(state.model.xs[0]) : sizedVector(state.dims[0], null, 1);
+    }
+
+    function rebuildModel() {
+      syncConfigFromInputs();
+      const previousInputs = getCurrentInputValues();
+      state.manualClamps = makeClampGrid(state.dims, state.manualClamps);
+      state.targets = sizedVector(state.dims[state.dims.length - 1], state.targets, 2);
+      state.model = new ThreeQDemoModel({
+        dims: state.dims,
+        seed: state.seed,
+        wLr: state.wLr,
+        vfCoeff: state.vfCoeff,
+        isApplyVCoeffOnE: state.applyVCoeffOnE,
+        isXGatedByU: state.xGate,
+        isVGatedByV: state.vGate,
+        isPostGatedByPostX: state.postGateX,
+        isPostVGatedByPostV: state.postVGated,
+        isPostGatedByPostV: state.postGateV,
+        eComeFrom: state.eComeFrom,
+        updateXsScheme: state.updateXsScheme,
+        isUpdateUGatedByItsInitialValueWhenLearn: state.learnGateInitialU,
+        updateUWith: state.updateUWith,
+        incrementWhenUpdateUWithIncrement: state.increment,
+      });
+      state.model.setLayerValues(0, sizedVector(state.dims[0], previousInputs, 1), {
+        setX: true,
+        setU: false,
+        shouldUpdate: false,
+      });
+      state.model.updateVs();
+      state.energyHistory = [];
+      state.phase = "idle";
+      state.progressCurrent = 0;
+      state.progressTotal = 0;
+      state.queue = [];
+      state.runKind = null;
+      state.autoRemaining = 0;
+      state.activeMode = null;
+      ensureSelectedNode();
+      renderDimsEditor();
+      renderTargetEditor();
+      renderAll();
+    }
+
+    function getPresetMode(mode) {
+      if (mode !== "step") {
+        return mode;
+      }
+      return state.lastRunMode === "learn" ? "learn" : "predict";
+    }
+
+    function getPresetClamp(mode) {
+      const baseMode = getPresetMode(mode);
+      return state.dims.map((dim, layer) =>
+        Array.from({ length: dim }, () => {
+          if (baseMode === "predict") {
+            return layer === 0;
+          }
+          if (baseMode === "learn") {
+            return layer === 0 || layer === state.dims.length - 1;
+          }
+          return false;
+        })
+      );
+    }
+
+    function getEffectiveClamp(mode) {
+      const preset = getPresetClamp(mode);
+      return state.dims.map((dim, layer) =>
+        Array.from(
+          { length: dim },
+          (_, index) => preset[layer][index] || state.manualClamps[layer][index]
+        )
+      );
+    }
+
+    function getDisplayClamp() {
+      return state.activeMode ? getEffectiveClamp(state.activeMode) : state.manualClamps;
+    }
+
+    function snapshotClampedState(clampGrid) {
+      return clampGrid.map((row, layer) =>
+        row.map((isClamped, index) =>
+          isClamped
+            ? {
+                x: state.model.xs[layer][index],
+                u: state.model.us[layer][index],
+              }
+            : null
+        )
+      );
+    }
+
+    function restoreClampedState(snapshot) {
+      snapshot.forEach((row, layer) => {
+        row.forEach((cell, index) => {
+          if (!cell) {
+            return;
+          }
+          state.model.xs[layer][index] = cell.x;
+          state.model.us[layer][index] = cell.u;
+        });
+      });
+    }
+
+    function applyTargetsToOutput({ updateVs = true } = {}) {
+      const lastLayer = state.dims.length - 1;
+      state.model.setLayerValues(lastLayer, state.targets, {
+        setX: true,
+        setU: false,
+        shouldUpdate: updateVs,
+      });
+    }
+
+    function formatArray(arr) {
+      return `[${Array.from(arr).map((value) => Number(value).toFixed(3)).join(", ")}]`;
+    }
+
+    function shortValue(value) {
+      const number = Number(value);
+      if (Math.abs(number) >= 100) {
+        return number.toFixed(0);
+      }
+      if (Math.abs(number) >= 10) {
+        return number.toFixed(1);
+      }
+      return number.toFixed(2);
+    }
+
+    function pushEnergySnapshot(label) {
+      state.energyHistory.push({
+        label,
+        value: state.model.energy(),
+      });
+    }
+
+    function createAction(label, fn) {
+      return { label, fn };
+    }
+
+    function preparePredictPhase(mode = "predict") {
+      syncConfigFromInputs();
+      state.lastRunMode = "predict";
+      state.activeMode = mode;
+      const effectiveClamp = getEffectiveClamp(mode);
+      const preserved = snapshotClampedState(effectiveClamp);
+      const inputs = getCurrentInputValues();
+      state.model.resetStates();
+      if (state.refreshMode === "random") {
+        state.model.randomizeFreeState({
+          effectiveClamp,
+          min: state.randMin,
+          max: state.randMax,
+        });
+      }
+      restoreClampedState(preserved);
+      state.model.setLayerValues(0, inputs, {
+        setX: true,
+        setU: false,
+        shouldUpdate: false,
+      });
+      state.model.updateVs();
+      pushEnergySnapshot("predict:setup");
+    }
+
+    function prepareLearnPhase(mode = "learn") {
+      syncConfigFromInputs();
+      state.lastRunMode = "learn";
+      state.activeMode = mode;
+      const inputs = getCurrentInputValues();
+      state.model.setLayerValues(0, inputs, {
+        setX: true,
+        setU: false,
+        shouldUpdate: false,
+      });
+      applyTargetsToOutput({ updateVs: false });
+      state.model.updateVs();
+      pushEnergySnapshot("learn:setup");
+    }
+
+    function runIteration(mode) {
+      const effectiveClamp = getEffectiveClamp(mode);
+      const isLearn = getPresetMode(mode) === "learn";
+      if (isLearn) {
+        applyTargetsToOutput({ updateVs: false });
+      }
+
+      if (state.model.updateXsScheme === "all_at_once") {
+        state.model.updateVs();
+        state.model.updateXs({
+          isIncludeLastLayer: !isLearn,
+          isIncludeFirstLayer: false,
+          effectiveClamp,
+          isUpdateUGatedByItsInitialValue: isLearn && state.learnGateInitialU,
+        });
+      } else {
+        const layers = state.model.getLs({
+          isIncludeLastLayer: !isLearn,
+          isIncludeFirstLayer: false,
+        });
+        for (const layer of layers) {
+          state.model.updateVs({
+            forwardLs: [layer - 1],
+            backwardLs: [layer + 1],
+          });
+          state.model.updateXs({
+            ls: [layer],
+            effectiveClamp,
+            isUpdateUGatedByItsInitialValue: isLearn && state.learnGateInitialU,
+          });
+        }
+      }
+
+      state.model.updateVs();
+      pushEnergySnapshot(isLearn ? "learn" : "predict");
+    }
+
+    function enqueueWeightUpdates(queue, prefix, count, label) {
+      for (let iteration = 0; iteration < count; iteration += 1) {
+        queue.push(
+          createAction(`${prefix}${label} ${iteration + 1}`, () => {
+            state.model.updateWs();
+            state.model.updateVs();
+            pushEnergySnapshot(label.toLowerCase());
+          })
+        );
+      }
+    }
+
+    function enqueuePredict(queue, prefix) {
+      queue.push(
+        createAction(`${prefix}Predict setup`, () => {
+          preparePredictPhase("predict");
+        })
+      );
+      for (let iteration = 0; iteration < state.inferenceIterations; iteration += 1) {
+        queue.push(
+          createAction(`${prefix}Predict ${iteration + 1}`, () => {
+            runIteration("predict");
+          })
+        );
+      }
+      enqueueWeightUpdates(queue, prefix, state.updateWsPredict, "Predict weight");
+    }
+
+    function enqueueLearn(queue, prefix) {
+      queue.push(
+        createAction(`${prefix}Learn setup`, () => {
+          prepareLearnPhase("learn");
+        })
+      );
+      for (let iteration = 0; iteration < state.inferenceIterations; iteration += 1) {
+        queue.push(
+          createAction(`${prefix}Learn ${iteration + 1}`, () => {
+            runIteration("learn");
+          })
+        );
+      }
+      enqueueWeightUpdates(queue, prefix, state.updateWsLearn, "Learn weight");
+    }
+
+    function buildRunQueue(kind) {
+      const queue = [];
+      if (kind === "predict") {
+        enqueuePredict(queue, "");
+      } else if (kind === "learn") {
+        enqueueLearn(queue, "");
+      } else if (kind === "epoch") {
+        enqueuePredict(queue, "");
+        enqueueLearn(queue, "");
+      }
+      return queue;
+    }
+
+    function stopRun() {
+      if (state.timer) {
+        clearTimeout(state.timer);
+        state.timer = null;
+      }
+      state.queue = [];
+      state.runKind = null;
+      state.autoRemaining = 0;
+      state.activeMode = null;
+      state.phase = "idle";
+      state.progressCurrent = 0;
+      state.progressTotal = 0;
+      renderAll();
+    }
+
+    function queueNextAutoEpoch() {
+      if (state.autoRemaining <= 0) {
+        return false;
+      }
+      const completed = state.epochCount - state.autoRemaining;
+      const prefix = `Epoch ${completed + 1} · `;
+      state.queue = [];
+      enqueuePredict(state.queue, prefix);
+      enqueueLearn(state.queue, prefix);
+      state.progressCurrent = completed;
+      state.progressTotal = state.epochCount;
+      state.autoRemaining -= 1;
+      return true;
+    }
+
+    function processQueue() {
+      if (!state.queue.length) {
+        if (state.runKind === "auto" && queueNextAutoEpoch()) {
+          renderAll();
+          state.timer = window.setTimeout(processQueue, 1000 / Math.max(1, state.speed));
+          return;
+        }
+        state.timer = null;
+        if (state.runKind === "auto") {
+          state.progressCurrent = state.progressTotal;
+        }
+        state.runKind = null;
+        state.autoRemaining = 0;
+        state.activeMode = null;
+        state.phase = "idle";
+        renderAll();
+        return;
+      }
+
+      const action = state.queue.shift();
+      state.phase = action.label;
+      if (state.runKind !== "auto") {
+        state.progressCurrent += 1;
+      }
+      action.fn();
+      renderAll();
+      state.timer = window.setTimeout(processQueue, 1000 / Math.max(1, state.speed));
+    }
+
+    function startRun(kind) {
+      if (state.timer) {
+        stopRun();
+      }
+      syncConfigFromInputs();
+
+      if (kind === "step") {
+        const mode = getPresetMode("step");
+        state.activeMode = "step";
+        state.phase = `Step · ${mode}`;
+        state.progressCurrent = 1;
+        state.progressTotal = 1;
+        if (mode === "learn") {
+          prepareLearnPhase("step");
+        }
+        runIteration(mode);
+        state.phase = "idle";
+        state.activeMode = null;
+        renderAll();
+        return;
+      }
+
+      state.runKind = kind;
+      if (kind === "auto") {
+        state.autoRemaining = state.epochCount;
+        queueNextAutoEpoch();
+      } else {
+        state.autoRemaining = 0;
+        state.queue = buildRunQueue(kind);
+        state.progressCurrent = 0;
+        state.progressTotal = state.queue.length;
+      }
+      state.phase = kind;
+      processQueue();
+    }
+
+    function toggleManualClamp(layer, index) {
+      state.manualClamps[layer][index] = !state.manualClamps[layer][index];
+      if (state.selectedNode.layer === layer && state.selectedNode.index === index) {
+        dom.nodeClampSelect.value = state.manualClamps[layer][index] ? "clamped" : "free";
+      }
+      renderAll();
+    }
+
+    function setSelectedNode(layer, index) {
+      state.selectedNode = { layer, index };
+      dom.nodeValueInput.value = Number(state.model.xs[layer][index]).toFixed(4);
+      dom.nodeClampSelect.value = state.manualClamps[layer][index] ? "clamped" : "free";
+      renderAll();
+    }
+
+    function renderSelectedNodeState() {
+      const { layer, index } = state.selectedNode;
+      const manual = state.manualClamps[layer][index];
+      const effective = getDisplayClamp()[layer][index];
+      const isOutputLayer = layer === state.dims.length - 1;
+      const x = state.model.xs[layer][index];
+      const u = state.model.us[layer][index];
+      const vf = state.model.vfs[layer][index];
+      const vb = state.model.vbs[layer][index];
+      dom.selectedNodeLabel.textContent = `Layer ${layer} · Node ${index}`;
+      dom.selectedNodeState.textContent = `x=${x.toFixed(4)} · u=${u.toFixed(4)} · effective=${effective ? "clamped" : "free"} · manual=${manual ? "clamped" : "free"}`;
+      dom.selectedNodeTargetState.textContent = isOutputLayer
+        ? `target=${Number(state.targets[index]).toFixed(4)} · vf=${vf.toFixed(4)}`
+        : `vf=${vf.toFixed(4)} · vb=${vb.toFixed(4)}`;
+    }
+
+    function renderDimsEditor() {
+      dom.dimsEditor.innerHTML = "";
+      state.dims.forEach((dim, index) => {
+        const wrap = document.createElement("div");
+        wrap.className = "dim-item";
+        wrap.innerHTML = `
+          <span>Layer ${index}</span>
+          <input type="number" min="1" value="${dim}" data-layer="${index}">
+        `;
+        dom.dimsEditor.appendChild(wrap);
+      });
+    }
+
+    function renderTargetEditor() {
+      dom.targetEditor.innerHTML = "";
+      state.targets.forEach((value, index) => {
+        const wrap = document.createElement("div");
+        wrap.className = "target-item";
+        wrap.innerHTML = `
+          <span>y${index}</span>
+          <input type="number" step="0.01" value="${Number(value).toFixed(4)}" data-target-index="${index}">
+        `;
+        dom.targetEditor.appendChild(wrap);
+      });
+    }
+
+    function scaleInfo() {
+      const values = [];
+      [state.model.xs, state.model.us, state.model.vfs, state.model.vbs].forEach((layers) => {
+        layers.forEach((layer) => values.push(...Array.from(layer)));
+      });
+      values.push(...state.targets);
+      let min = Math.min(...values, -1);
+      let max = Math.max(...values, 1);
+      if (Math.abs(max - min) < 1e-6) {
+        min -= 1;
+        max += 1;
+      }
+      const pad = (max - min) * 0.15;
+      return {
+        min: min - pad,
+        max: max + pad,
+      };
+    }
+
+    function mapValueToY(value, scale, top, bottom) {
+      const t = (value - scale.min) / Math.max(1e-6, scale.max - scale.min);
+      return bottom - t * (bottom - top);
+    }
+
+    function yToValue(y, scale, top, bottom) {
+      const t = (bottom - y) / Math.max(1e-6, bottom - top);
+      return scale.min + t * (scale.max - scale.min);
+    }
+
+    function layerNodeX(layerIndex, nodeIndex) {
+      const left = 110;
+      const right = 800;
+      const layerCount = state.dims.length;
+      const base =
+        layerCount === 1
+          ? (left + right) / 2
+          : left + ((right - left) * layerIndex) / (layerCount - 1);
+      const dim = state.dims[layerIndex];
+      const spread = Math.min(38, 132 / Math.max(1, dim));
+      const offset = (nodeIndex - (dim - 1) / 2) * spread;
+      return base + offset;
+    }
+
+    function nodeGeometry(scale) {
+      const top = 86;
+      const bottom = 520;
+      const positions = state.dims.map((dim, layer) =>
+        Array.from({ length: dim }, (_, index) => {
+          const baseX = layerNodeX(layer, index);
+          return {
+            baseX,
+            xX: baseX,
+            uX: baseX - 22,
+            vfX: baseX + 24,
+            vbX: baseX - 24,
+            xY: mapValueToY(state.model.xs[layer][index], scale, top, bottom),
+            uY: mapValueToY(state.model.us[layer][index], scale, top, bottom),
+            vfY: mapValueToY(state.model.vfs[layer][index], scale, top, bottom),
+            vbY: mapValueToY(state.model.vbs[layer][index], scale, top, bottom),
+          };
+        })
+      );
+      return { positions, top, bottom };
+    }
+
+    function lineColor(weight, alpha = 0.78) {
+      return weight >= 0
+        ? `rgba(32, 100, 163, ${alpha})`
+        : `rgba(189, 81, 77, ${alpha})`;
+    }
+
+    function errorColor(error, alpha = 0.82) {
+      return error >= 0
+        ? `rgba(189, 81, 77, ${alpha})`
+        : `rgba(32, 100, 163, ${alpha})`;
+    }
+
+    function describeNode(layer, index) {
+      return `L${layer}.${index} · x ${state.model.xs[layer][index].toFixed(4)} · u ${state.model.us[layer][index].toFixed(4)} · vf ${state.model.vfs[layer][index].toFixed(4)} · vb ${state.model.vbs[layer][index].toFixed(4)} · ef ${state.model.efs[layer][index].toFixed(4)} · eb ${state.model.ebs[layer][index].toFixed(4)}`;
+    }
+
+    function showTooltipForNode(layer, index, clientX, clientY) {
+      dom.tooltip.textContent = describeNode(layer, index);
+      dom.tooltip.style.left = `${clientX}px`;
+      dom.tooltip.style.top = `${clientY}px`;
+      dom.tooltip.classList.add("visible");
+    }
+
+    function hideTooltip() {
+      dom.tooltip.classList.remove("visible");
+    }
+
+    function renderSvg() {
+      const svg = dom.svg;
+      svg.innerHTML = "";
+      const scale = scaleInfo();
+      const { positions, top, bottom } = nodeGeometry(scale);
+      const weightValues = [];
+      state.model.forwardWeights.forEach((weight) => weightValues.push(...Array.from(weight)));
+      state.model.backwardWeights.forEach((weight) => weightValues.push(...Array.from(weight)));
+      const maxWeight = Math.max(0.001, ...weightValues.map((value) => Math.abs(value)));
+      const showWeightLabels = weightValues.length <= 24;
+      const lastLayer = state.dims.length - 1;
+
+      const defs = document.createElementNS(SVG_NS, "defs");
+      defs.innerHTML = `
+        <linearGradient id="stageGlow" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.76)" />
+          <stop offset="100%" stop-color="rgba(255,255,255,0.16)" />
+        </linearGradient>
+      `;
+      svg.appendChild(defs);
+
+      const bg = document.createElementNS(SVG_NS, "rect");
+      bg.setAttribute("x", "24");
+      bg.setAttribute("y", "24");
+      bg.setAttribute("width", "872");
+      bg.setAttribute("height", "572");
+      bg.setAttribute("rx", "28");
+      bg.setAttribute("fill", "url(#stageGlow)");
+      bg.setAttribute("stroke", "rgba(92,79,62,0.09)");
+      svg.appendChild(bg);
+
+      for (let tick = 0; tick < 5; tick += 1) {
+        const y = top + ((bottom - top) * tick) / 4;
+        const guide = document.createElementNS(SVG_NS, "line");
+        guide.setAttribute("x1", "70");
+        guide.setAttribute("x2", "850");
+        guide.setAttribute("y1", String(y));
+        guide.setAttribute("y2", String(y));
+        guide.setAttribute("stroke", "rgba(92,79,62,0.1)");
+        guide.setAttribute("stroke-dasharray", "4 8");
+        svg.appendChild(guide);
+      }
+
+      state.dims.forEach((dim, layer) => {
+        const xs = positions[layer].map((item) => item.baseX);
+        const minX = Math.min(...xs) - 18;
+        const maxX = Math.max(...xs) + 18;
+        const pole = document.createElementNS(SVG_NS, "rect");
+        pole.setAttribute("x", String(minX));
+        pole.setAttribute("y", String(top - 14));
+        pole.setAttribute("width", String(Math.max(10, maxX - minX)));
+        pole.setAttribute("height", String(bottom - top + 28));
+        pole.setAttribute("rx", "10");
+        pole.setAttribute("fill", "rgba(105, 105, 105, 0.10)");
+        pole.setAttribute("stroke", "rgba(88, 87, 84, 0.08)");
+        svg.appendChild(pole);
+      });
+
+      if (state.showWeights) {
+        state.model.forwardWeights.forEach((weights, layer) => {
+          const rows = state.dims[layer + 1];
+          const cols = state.dims[layer];
+          for (let row = 0; row < rows; row += 1) {
+            for (let col = 0; col < cols; col += 1) {
+              const weight = weights[row * cols + col];
+              const line = document.createElementNS(SVG_NS, "line");
+              line.setAttribute("x1", String(positions[layer][col].xX));
+              line.setAttribute("y1", String(positions[layer][col].xY));
+              line.setAttribute("x2", String(positions[layer + 1][row].vfX));
+              line.setAttribute("y2", String(positions[layer + 1][row].vfY));
+              line.setAttribute("stroke", lineColor(weight, 0.62));
+              line.setAttribute("stroke-width", String(1 + 4.5 * (Math.abs(weight) / maxWeight)));
+              line.setAttribute("class", "svg-anim");
+              svg.appendChild(line);
+
+              if (showWeightLabels) {
+                const text = document.createElementNS(SVG_NS, "text");
+                text.setAttribute("x", String((positions[layer][col].xX + positions[layer + 1][row].vfX) / 2 + 10));
+                text.setAttribute("y", String((positions[layer][col].xY + positions[layer + 1][row].vfY) / 2 - 4));
+                text.setAttribute("font-size", "8");
+                text.setAttribute("fill", lineColor(weight, 1));
+                text.textContent = shortValue(weight);
+                svg.appendChild(text);
+              }
+            }
+          }
+        });
+
+        state.model.backwardWeights.forEach((weights, layer) => {
+          const rows = state.dims[layer];
+          const cols = state.dims[layer + 1];
+          for (let row = 0; row < rows; row += 1) {
+            for (let col = 0; col < cols; col += 1) {
+              const weight = weights[row * cols + col];
+              const line = document.createElementNS(SVG_NS, "line");
+              line.setAttribute("x1", String(positions[layer + 1][col].xX));
+              line.setAttribute("y1", String(positions[layer + 1][col].xY));
+              line.setAttribute("x2", String(positions[layer][row].vbX));
+              line.setAttribute("y2", String(positions[layer][row].vbY));
+              line.setAttribute("stroke", lineColor(weight, 0.38));
+              line.setAttribute("stroke-width", String(1 + 4 * (Math.abs(weight) / maxWeight)));
+              line.setAttribute("stroke-dasharray", "4 6");
+              line.setAttribute("class", "svg-anim");
+              svg.appendChild(line);
+
+              if (showWeightLabels) {
+                const text = document.createElementNS(SVG_NS, "text");
+                text.setAttribute("x", String((positions[layer + 1][col].xX + positions[layer][row].vbX) / 2 - 12));
+                text.setAttribute("y", String((positions[layer + 1][col].xY + positions[layer][row].vbY) / 2 + 10));
+                text.setAttribute("font-size", "8");
+                text.setAttribute("fill", lineColor(weight, 0.92));
+                text.textContent = shortValue(weight);
+                svg.appendChild(text);
+              }
+            }
+          }
+        });
+      }
+
+      const effectiveClamp = getDisplayClamp();
+
+      state.dims.forEach((dim, layer) => {
+        positions[layer].forEach((pos, index) => {
+          const selected =
+            state.selectedNode.layer === layer && state.selectedNode.index === index;
+          const clamped = effectiveClamp[layer][index];
+
+          if (layer > 0) {
+            const ef = state.model.efs[layer][index];
+            const line = document.createElementNS(SVG_NS, "line");
+            line.setAttribute("x1", String(pos.xX));
+            line.setAttribute("y1", String(pos.xY));
+            line.setAttribute("x2", String(pos.vfX));
+            line.setAttribute("y2", String(pos.vfY));
+            line.setAttribute("stroke", errorColor(ef, 0.78));
+            line.setAttribute("stroke-width", String(Math.min(7, 1 + Math.abs(ef) * 1.7)));
+            line.setAttribute("class", "svg-anim");
+            svg.appendChild(line);
+          }
+
+          if (layer < lastLayer) {
+            const eb = state.model.ebs[layer][index];
+            const line = document.createElementNS(SVG_NS, "line");
+            line.setAttribute("x1", String(pos.xX));
+            line.setAttribute("y1", String(pos.xY));
+            line.setAttribute("x2", String(pos.vbX));
+            line.setAttribute("y2", String(pos.vbY));
+            line.setAttribute("stroke", errorColor(eb, 0.48));
+            line.setAttribute("stroke-width", String(Math.min(6, 1 + Math.abs(eb) * 1.4)));
+            line.setAttribute("stroke-dasharray", "3 4");
+            line.setAttribute("class", "svg-anim");
+            svg.appendChild(line);
+          }
+
+          const bridge = document.createElementNS(SVG_NS, "line");
+          bridge.setAttribute("x1", String(pos.uX));
+          bridge.setAttribute("y1", String(pos.uY));
+          bridge.setAttribute("x2", String(pos.xX));
+          bridge.setAttribute("y2", String(pos.xY));
+          bridge.setAttribute("stroke", "rgba(145, 117, 64, 0.46)");
+          bridge.setAttribute("stroke-dasharray", "2 4");
+          bridge.setAttribute("class", "svg-anim");
+          svg.appendChild(bridge);
+
+          if (layer > 0) {
+            const rect = document.createElementNS(SVG_NS, "rect");
+            rect.setAttribute("x", String(pos.vfX - 10));
+            rect.setAttribute("y", String(pos.vfY - 10));
+            rect.setAttribute("width", "20");
+            rect.setAttribute("height", "20");
+            rect.setAttribute("rx", "5");
+            rect.setAttribute("fill", "rgba(255,255,255,0.92)");
+            rect.setAttribute("stroke", "rgba(32,100,163,0.88)");
+            rect.setAttribute("stroke-width", selected ? "2.4" : "1.5");
+            rect.setAttribute("class", "svg-anim");
+            svg.appendChild(rect);
+          }
+
+          if (layer < lastLayer) {
+            const rect = document.createElementNS(SVG_NS, "rect");
+            rect.setAttribute("x", String(pos.vbX - 10));
+            rect.setAttribute("y", String(pos.vbY - 10));
+            rect.setAttribute("width", "20");
+            rect.setAttribute("height", "20");
+            rect.setAttribute("rx", "5");
+            rect.setAttribute("fill", "rgba(255,255,255,0.92)");
+            rect.setAttribute("stroke", "rgba(189,81,77,0.78)");
+            rect.setAttribute("stroke-width", selected ? "2.4" : "1.5");
+            rect.setAttribute("class", "svg-anim");
+            svg.appendChild(rect);
+          }
+
+          const diamond = document.createElementNS(SVG_NS, "polygon");
+          diamond.setAttribute(
+            "points",
+            `${pos.uX},${pos.uY - 11} ${pos.uX + 11},${pos.uY} ${pos.uX},${pos.uY + 11} ${pos.uX - 11},${pos.uY}`
+          );
+          diamond.setAttribute("fill", "rgba(244, 229, 190, 0.96)");
+          diamond.setAttribute("stroke", "rgba(145, 117, 64, 0.94)");
+          diamond.setAttribute("stroke-width", selected ? "2.5" : "1.8");
+          diamond.setAttribute("class", "svg-anim");
+          svg.appendChild(diamond);
+
+          const circle = document.createElementNS(SVG_NS, "circle");
+          circle.setAttribute("cx", String(pos.xX));
+          circle.setAttribute("cy", String(pos.xY));
+          circle.setAttribute("r", selected ? "13" : "11");
+          circle.setAttribute(
+            "fill",
+            clamped ? "rgba(243, 212, 204, 0.96)" : "rgba(212, 229, 244, 0.98)"
+          );
+          circle.setAttribute(
+            "stroke",
+            clamped ? "rgba(189,81,77,0.98)" : "rgba(32,100,163,0.94)"
+          );
+          circle.setAttribute("stroke-width", selected ? "3" : "2");
+          circle.setAttribute("class", "svg-anim");
+          circle.style.cursor = clamped ? "default" : "ns-resize";
+          circle.dataset.layer = String(layer);
+          circle.dataset.index = String(index);
+          circle.addEventListener("pointerdown", onNodePointerDown);
+          circle.addEventListener("contextmenu", onNodeContextMenu);
+          circle.addEventListener("click", () => setSelectedNode(layer, index));
+          circle.addEventListener("mouseenter", (event) =>
+            showTooltipForNode(layer, index, event.clientX, event.clientY)
+          );
+          circle.addEventListener("mouseleave", hideTooltip);
+          svg.appendChild(circle);
+
+          const xValue = document.createElementNS(SVG_NS, "text");
+          xValue.setAttribute("x", String(pos.xX));
+          xValue.setAttribute("y", String(pos.xY + 3));
+          xValue.setAttribute("text-anchor", "middle");
+          xValue.setAttribute("font-size", "8");
+          xValue.setAttribute("font-family", 'Menlo, Monaco, Consolas, "Liberation Mono", monospace');
+          xValue.setAttribute(
+            "fill",
+            clamped ? "rgba(189,81,77,0.98)" : "rgba(19,53,83,0.98)"
+          );
+          xValue.textContent = shortValue(state.model.xs[layer][index]);
+          svg.appendChild(xValue);
+
+          const uValue = document.createElementNS(SVG_NS, "text");
+          uValue.setAttribute("x", String(pos.uX));
+          uValue.setAttribute("y", String(pos.uY + 3));
+          uValue.setAttribute("text-anchor", "middle");
+          uValue.setAttribute("font-size", "8");
+          uValue.setAttribute("font-family", 'Menlo, Monaco, Consolas, "Liberation Mono", monospace');
+          uValue.setAttribute("fill", "rgba(100,77,37,0.98)");
+          uValue.textContent = shortValue(state.model.us[layer][index]);
+          svg.appendChild(uValue);
+
+          if (layer > 0) {
+            const vfValue = document.createElementNS(SVG_NS, "text");
+            vfValue.setAttribute("x", String(pos.vfX));
+            vfValue.setAttribute("y", String(pos.vfY + 3));
+            vfValue.setAttribute("text-anchor", "middle");
+            vfValue.setAttribute("font-size", "8");
+            vfValue.setAttribute("font-family", 'Menlo, Monaco, Consolas, "Liberation Mono", monospace');
+            vfValue.setAttribute("fill", "rgba(32,100,163,0.98)");
+            vfValue.textContent = shortValue(state.model.vfs[layer][index]);
+            svg.appendChild(vfValue);
+          }
+
+          if (layer < lastLayer) {
+            const vbValue = document.createElementNS(SVG_NS, "text");
+            vbValue.setAttribute("x", String(pos.vbX));
+            vbValue.setAttribute("y", String(pos.vbY + 3));
+            vbValue.setAttribute("text-anchor", "middle");
+            vbValue.setAttribute("font-size", "8");
+            vbValue.setAttribute("font-family", 'Menlo, Monaco, Consolas, "Liberation Mono", monospace');
+            vbValue.setAttribute("fill", "rgba(189,81,77,0.88)");
+            vbValue.textContent = shortValue(state.model.vbs[layer][index]);
+            svg.appendChild(vbValue);
+          }
+
+          const label = document.createElementNS(SVG_NS, "text");
+          label.setAttribute("x", String(pos.baseX));
+          label.setAttribute("y", String(top - 20));
+          label.setAttribute("text-anchor", "middle");
+          label.setAttribute("font-size", "10");
+          label.setAttribute("fill", "rgba(113,100,83,0.72)");
+          label.textContent = `n${layer}.${index}`;
+          svg.appendChild(label);
+
+          if (clamped) {
+            const pin = document.createElementNS(SVG_NS, "g");
+            pin.style.cursor = "pointer";
+            pin.addEventListener("click", (event) => {
+              event.stopPropagation();
+              toggleManualClamp(layer, index);
+            });
+            const badge = document.createElementNS(SVG_NS, "rect");
+            badge.setAttribute("x", String(pos.xX - 15));
+            badge.setAttribute("y", String(pos.xY - 34));
+            badge.setAttribute("width", "30");
+            badge.setAttribute("height", "14");
+            badge.setAttribute("rx", "7");
+            badge.setAttribute("fill", "rgba(189,81,77,0.92)");
+            const text = document.createElementNS(SVG_NS, "text");
+            text.setAttribute("x", String(pos.xX));
+            text.setAttribute("y", String(pos.xY - 23));
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("font-size", "9");
+            text.setAttribute("fill", "#fff");
+            text.textContent = "pin";
+            pin.appendChild(badge);
+            pin.appendChild(text);
+            svg.appendChild(pin);
+          }
+        });
+
+        const layerTitle = document.createElementNS(SVG_NS, "text");
+        layerTitle.setAttribute("x", String(layerNodeX(layer, 0)));
+        layerTitle.setAttribute("y", "54");
+        layerTitle.setAttribute("text-anchor", "middle");
+        layerTitle.setAttribute("font-size", "14");
+        layerTitle.setAttribute("font-weight", "700");
+        layerTitle.setAttribute("fill", "rgba(45,36,26,0.82)");
+        layerTitle.textContent = `Layer ${layer}`;
+        svg.appendChild(layerTitle);
+      });
+
+      const legend = document.createElementNS(SVG_NS, "g");
+      legend.setAttribute("transform", "translate(640 52)");
+      legend.innerHTML = `
+        <circle cx="0" cy="0" r="7" fill="rgba(212, 229, 244, 0.96)" stroke="rgba(32,100,163,0.94)" stroke-width="2"></circle>
+        <text x="14" y="4" font-size="11" fill="rgba(45,36,26,0.82)">x</text>
+        <polygon points="52,-7 59,0 52,7 45,0" fill="rgba(244, 229, 190, 0.96)" stroke="rgba(145, 117, 64, 0.94)" stroke-width="2"></polygon>
+        <text x="66" y="4" font-size="11" fill="rgba(45,36,26,0.82)">u</text>
+        <rect x="97" y="-7" width="14" height="14" rx="4" fill="rgba(255,255,255,0.92)" stroke="rgba(32,100,163,0.88)" stroke-width="2"></rect>
+        <text x="118" y="4" font-size="11" fill="rgba(45,36,26,0.82)">vf</text>
+        <rect x="151" y="-7" width="14" height="14" rx="4" fill="rgba(255,255,255,0.92)" stroke="rgba(189,81,77,0.78)" stroke-width="2"></rect>
+        <text x="172" y="4" font-size="11" fill="rgba(45,36,26,0.82)">vb</text>
+      `;
+      svg.appendChild(legend);
+
+      const axisMin = document.createElementNS(SVG_NS, "text");
+      axisMin.setAttribute("x", "36");
+      axisMin.setAttribute("y", String(bottom + 4));
+      axisMin.setAttribute("font-size", "12");
+      axisMin.setAttribute("fill", "rgba(113,100,83,0.72)");
+      axisMin.textContent = scale.min.toFixed(2);
+      svg.appendChild(axisMin);
+
+      const axisMax = document.createElementNS(SVG_NS, "text");
+      axisMax.setAttribute("x", "36");
+      axisMax.setAttribute("y", String(top + 4));
+      axisMax.setAttribute("font-size", "12");
+      axisMax.setAttribute("fill", "rgba(113,100,83,0.72)");
+      axisMax.textContent = scale.max.toFixed(2);
+      svg.appendChild(axisMax);
+    }
+
+    function renderLayerReadouts() {
+      dom.layerGrid.innerHTML = "";
+      dom.layerGrid.style.gridTemplateColumns = `repeat(${state.dims.length}, minmax(0, 1fr))`;
+      const energies = state.model.layerEnergies();
+      const lastLayer = state.dims.length - 1;
+      state.dims.forEach((_, layer) => {
+        const card = document.createElement("div");
+        card.className = "layer-card";
+        card.innerHTML = `
+          <h3>Layer ${layer}</h3>
+          <div class="mono">x  = ${formatArray(state.model.xs[layer])}</div>
+          <div class="mono">u  = ${formatArray(state.model.us[layer])}</div>
+          <div class="mono">vf = ${formatArray(state.model.vfs[layer])}</div>
+          <div class="mono">vb = ${formatArray(state.model.vbs[layer])}</div>
+          <div class="mono">ef = ${formatArray(state.model.efs[layer])}</div>
+          <div class="mono">eb = ${formatArray(state.model.ebs[layer])}</div>
+          ${layer === lastLayer ? `<div class="mono">target = ${formatArray(state.targets)}</div>` : ""}
+          <div class="mono">energy = ${energies[layer].toFixed(5)}</div>
+        `;
+        dom.layerGrid.appendChild(card);
+      });
+    }
+
+    function renderEnergyChart() {
+      const svg = dom.energyChart;
+      svg.innerHTML = "";
+      const width = 1200;
+      const height = 260;
+      const padX = 20;
+      const padY = 18;
+
+      const frame = document.createElementNS(SVG_NS, "rect");
+      frame.setAttribute("x", "0");
+      frame.setAttribute("y", "0");
+      frame.setAttribute("width", String(width));
+      frame.setAttribute("height", String(height));
+      frame.setAttribute("fill", "transparent");
+      svg.appendChild(frame);
+
+      if (!state.energyHistory.length) {
+        const text = document.createElementNS(SVG_NS, "text");
+        text.setAttribute("x", String(width / 2));
+        text.setAttribute("y", String(height / 2 + 4));
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("font-size", "18");
+        text.setAttribute("fill", "rgba(113,100,83,0.82)");
+        text.textContent = "Energy history appears here";
+        svg.appendChild(text);
+        return;
+      }
+
+      const values = state.energyHistory.map((item) => item.value);
+      const max = Math.max(...values, 1e-6);
+      const min = Math.min(...values, 0);
+      const denom = Math.max(1e-6, max - min);
+
+      for (let index = 0; index < 4; index += 1) {
+        const y = padY + ((height - padY * 2) * index) / 3;
+        const guide = document.createElementNS(SVG_NS, "line");
+        guide.setAttribute("x1", String(padX));
+        guide.setAttribute("x2", String(width - padX));
+        guide.setAttribute("y1", String(y));
+        guide.setAttribute("y2", String(y));
+        guide.setAttribute("stroke", "rgba(92,79,62,0.08)");
+        guide.setAttribute("stroke-dasharray", "5 8");
+        svg.appendChild(guide);
+      }
+
+      const points = state.energyHistory
+        .map((item, index) => {
+          const x = padX + ((width - padX * 2) * index) / Math.max(1, state.energyHistory.length - 1);
+          const y = height - padY - ((item.value - min) / denom) * (height - padY * 2);
+          return `${x},${y}`;
+        })
+        .join(" ");
+
+      const polyline = document.createElementNS(SVG_NS, "polyline");
+      polyline.setAttribute("points", points);
+      polyline.setAttribute("fill", "none");
+      polyline.setAttribute("stroke", "rgba(31,108,176,0.92)");
+      polyline.setAttribute("stroke-width", "3");
+      polyline.setAttribute("stroke-linejoin", "round");
+      polyline.setAttribute("stroke-linecap", "round");
+      svg.appendChild(polyline);
+
+      state.energyHistory.forEach((item, index) => {
+        const x = padX + ((width - padX * 2) * index) / Math.max(1, state.energyHistory.length - 1);
+        const y = height - padY - ((item.value - min) / denom) * (height - padY * 2);
+        const point = document.createElementNS(SVG_NS, "circle");
+        point.setAttribute("cx", String(x));
+        point.setAttribute("cy", String(y));
+        point.setAttribute("r", "3.6");
+        point.setAttribute("fill", "rgba(31,108,176,0.96)");
+        svg.appendChild(point);
+      });
+
+      const minLabel = document.createElementNS(SVG_NS, "text");
+      minLabel.setAttribute("x", "12");
+      minLabel.setAttribute("y", String(height - padY + 4));
+      minLabel.setAttribute("font-size", "12");
+      minLabel.setAttribute("fill", "rgba(113,100,83,0.82)");
+      minLabel.textContent = min.toFixed(4);
+      svg.appendChild(minLabel);
+
+      const maxLabel = document.createElementNS(SVG_NS, "text");
+      maxLabel.setAttribute("x", "12");
+      maxLabel.setAttribute("y", String(padY + 4));
+      maxLabel.setAttribute("font-size", "12");
+      maxLabel.setAttribute("fill", "rgba(113,100,83,0.82)");
+      maxLabel.textContent = max.toFixed(4);
+      svg.appendChild(maxLabel);
+
+      const last = state.energyHistory[state.energyHistory.length - 1];
+      const lastLabel = document.createElementNS(SVG_NS, "text");
+      lastLabel.setAttribute("x", String(width - padX - 4));
+      lastLabel.setAttribute("y", String(padY + 4));
+      lastLabel.setAttribute("text-anchor", "end");
+      lastLabel.setAttribute("font-size", "12");
+      lastLabel.setAttribute("fill", "rgba(113,100,83,0.82)");
+      lastLabel.textContent = `${last.label} · ${last.value.toFixed(4)}`;
+      svg.appendChild(lastLabel);
+    }
+
+    function renderStatus() {
+      dom.phaseBadge.textContent = state.phase;
+      dom.energyBadge.textContent = `Energy ${state.model.energy().toFixed(4)}`;
+      dom.progressText.textContent = `${state.progressCurrent} / ${state.progressTotal}`;
+      renderSelectedNodeState();
+    }
+
+    function renderAll() {
+      renderSvg();
+      renderLayerReadouts();
+      renderEnergyChart();
+      renderStatus();
+    }
+
+    function onNodeContextMenu(event) {
+      event.preventDefault();
+      const layer = Number(event.currentTarget.dataset.layer);
+      const index = Number(event.currentTarget.dataset.index);
+      toggleManualClamp(layer, index);
+    }
+
+    function onNodePointerDown(event) {
+      const layer = Number(event.currentTarget.dataset.layer);
+      const index = Number(event.currentTarget.dataset.index);
+      setSelectedNode(layer, index);
+      if (getDisplayClamp()[layer][index]) {
+        return;
+      }
+      state.drag = { layer, index };
+      showTooltipForNode(layer, index, event.clientX, event.clientY);
+    }
+
+    function svgPointFromClient(clientX, clientY) {
+      const rect = dom.svg.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * 920,
+        y: ((clientY - rect.top) / rect.height) * 620,
+      };
+    }
+
+    function onGlobalPointerMove(event) {
+      if (!state.drag) {
+        return;
+      }
+      event.preventDefault();
+      const point = svgPointFromClient(event.clientX, event.clientY);
+      const scale = scaleInfo();
+      const top = 86;
+      const bottom = 520;
+      const value = yToValue(Math.max(top, Math.min(bottom, point.y)), scale, top, bottom);
+      const { layer, index } = state.drag;
+      state.model.xs[layer][index] = value;
+      state.model.us[layer][index] = value;
+      state.model.updateVs();
+      dom.nodeValueInput.value = Number(value).toFixed(4);
+      showTooltipForNode(layer, index, event.clientX, event.clientY);
+      renderAll();
+    }
+
+    function onGlobalPointerUp() {
+      if (!state.drag) {
+        return;
+      }
+      state.drag = null;
+      hideTooltip();
+      renderAll();
+    }
+
+    function installEvents() {
+      dom.stepBtn.addEventListener("click", () => startRun("step"));
+      dom.predictBtn.addEventListener("click", () => startRun("predict"));
+      dom.learnBtn.addEventListener("click", () => startRun("learn"));
+      dom.epochBtn.addEventListener("click", () => startRun("epoch"));
+      dom.autoTrainBtn.addEventListener("click", () => startRun("auto"));
+
+      dom.pauseBtn.addEventListener("click", () => {
+        if (state.timer) {
+          clearTimeout(state.timer);
+          state.timer = null;
+          state.phase = "paused";
+          renderAll();
+        }
+      });
+
+      dom.resumeBtn.addEventListener("click", () => {
+        if (!state.timer && state.queue.length) {
+          processQueue();
+        }
+      });
+
+      dom.stopBtn.addEventListener("click", stopRun);
+      dom.resetBtn.addEventListener("click", rebuildModel);
+
+      dom.clearEnergyBtn.addEventListener("click", () => {
+        state.energyHistory = [];
+        renderAll();
+      });
+
+      dom.copyOutputBtn.addEventListener("click", () => {
+        state.targets = Array.from(state.model.xs[state.dims.length - 1]);
+        renderTargetEditor();
+        renderAll();
+      });
+
+      dom.zeroTargetBtn.addEventListener("click", () => {
+        state.targets = sizedVector(state.dims[state.dims.length - 1], null, 0);
+        renderTargetEditor();
+        renderAll();
+      });
+
+      dom.addLayerBtn.addEventListener("click", () => {
+        state.dims.push(1);
+        state.manualClamps = makeClampGrid(state.dims, state.manualClamps);
+        state.targets = sizedVector(state.dims[state.dims.length - 1], state.targets, 2);
+        renderDimsEditor();
+        renderTargetEditor();
+      });
+
+      dom.removeLayerBtn.addEventListener("click", () => {
+        if (state.dims.length <= 2) {
+          return;
+        }
+        state.dims.pop();
+        state.manualClamps = makeClampGrid(state.dims, state.manualClamps);
+        state.targets = sizedVector(state.dims[state.dims.length - 1], state.targets, 2);
+        renderDimsEditor();
+        renderTargetEditor();
+      });
+
+      dom.applyDimsBtn.addEventListener("click", () => {
+        const inputs = Array.from(dom.dimsEditor.querySelectorAll("input"));
+        state.dims = inputs.map((input) => Math.max(1, Number(input.value) || 1));
+        rebuildModel();
+      });
+
+      dom.targetEditor.addEventListener("change", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement)) {
+          return;
+        }
+        const index = Number(target.dataset.targetIndex);
+        state.targets[index] = Number(target.value) || 0;
+        renderAll();
+      });
+
+      [
+        dom.iterInput,
+        dom.epochInput,
+        dom.speedInput,
+        dom.wLrInput,
+        dom.vfCoeffInput,
+        dom.updateWsPredictInput,
+        dom.updateWsLearnInput,
+        dom.seedInput,
+        dom.randMinInput,
+        dom.randMaxInput,
+        dom.refreshMode,
+        dom.weightToggle,
+        dom.xGateToggle,
+        dom.updateUSelect,
+        dom.updateSchemeSelect,
+        dom.eComeFromSelect,
+        dom.incrementInput,
+        dom.applyVCoeffToggle,
+        dom.vGateToggle,
+        dom.postGateXToggle,
+        dom.postGateVToggle,
+        dom.postVGatedToggle,
+        dom.learnGateInitialUToggle,
+      ].forEach((element) => {
+        element.addEventListener("change", () => {
+          syncConfigFromInputs();
+          renderAll();
+        });
+      });
+
+      dom.nodeValueInput.addEventListener("change", () => {
+        const { layer, index } = state.selectedNode;
+        const value = Number(dom.nodeValueInput.value) || 0;
+        state.model.xs[layer][index] = value;
+        state.model.us[layer][index] = value;
+        state.model.updateVs();
+        renderAll();
+      });
+
+      dom.nodeClampSelect.addEventListener("change", () => {
+        const { layer, index } = state.selectedNode;
+        state.manualClamps[layer][index] = dom.nodeClampSelect.value === "clamped";
+        renderAll();
+      });
+
+      window.addEventListener("pointermove", onGlobalPointerMove);
+      window.addEventListener("pointerup", onGlobalPointerUp);
+    }
+
+    function runInternalChecks() {
+      const weightModel = new ThreeQDemoModel({
+        dims: [1, 1],
+        seed: 7,
+        wLr: 0.1,
+        vfCoeff: 0.5,
+        isApplyVCoeffOnE: true,
+        isXGatedByU: false,
+        isVGatedByV: false,
+        isPostGatedByPostX: false,
+        isPostVGatedByPostV: false,
+        isPostGatedByPostV: false,
+        eComeFrom: "x",
+        updateXsScheme: "all_at_once",
+        isUpdateUGatedByItsInitialValueWhenLearn: false,
+        updateUWith: "mean",
+        incrementWhenUpdateUWithIncrement: 0.1,
+      });
+      weightModel.forwardWeights[0][0] = 0.5;
+      weightModel.backwardWeights[0][0] = 0.25;
+      weightModel.xs[0][0] = 1;
+      weightModel.xs[1][0] = 2;
+      weightModel.us[1][0] = 2;
+      weightModel.updateVs();
+      weightModel.updateWs();
+      const wfOk = Math.abs(weightModel.forwardWeights[0][0] - 0.65) < 1e-6;
+      const wbOk = Math.abs(weightModel.backwardWeights[0][0] - 0.35) < 1e-6;
+
+      const updateModel = new ThreeQDemoModel({
+        dims: [1, 1, 1],
+        seed: 11,
+        wLr: 0.1,
+        vfCoeff: 0.25,
+        isApplyVCoeffOnE: true,
+        isXGatedByU: true,
+        isVGatedByV: false,
+        isPostGatedByPostX: true,
+        isPostVGatedByPostV: false,
+        isPostGatedByPostV: false,
+        eComeFrom: "x",
+        updateXsScheme: "all_at_once",
+        isUpdateUGatedByItsInitialValueWhenLearn: false,
+        updateUWith: "mean",
+        incrementWhenUpdateUWithIncrement: 0.1,
+      });
+      updateModel.vfs[1][0] = 2;
+      updateModel.vbs[1][0] = 4;
+      updateModel.updateX(1, {
+        fromVs: ["f", "b"],
+        isXGatedByU: true,
+      });
+      const meanOk =
+        Math.abs(updateModel.us[1][0] - 3.5) < 1e-6 &&
+        Math.abs(updateModel.xs[1][0] - 3.5) < 1e-6;
+
+      const payload = {
+        forwardWeight: Number(weightModel.forwardWeights[0][0].toFixed(6)),
+        backwardWeight: Number(weightModel.backwardWeights[0][0].toFixed(6)),
+        updatedU: Number(updateModel.us[1][0].toFixed(6)),
+        passed: wfOk && wbOk && meanOk,
+      };
+
+      if (payload.passed) {
+        console.info("ThreeQ demo self-check", payload);
+      } else {
+        console.error("ThreeQ demo self-check failed", payload);
+      }
+    }
+
+    function init() {
+      state.manualClamps = makeClampGrid(state.dims);
+      state.targets = sizedVector(state.dims[state.dims.length - 1], null, 2);
+      installEvents();
+      rebuildModel();
+      setSelectedNode(0, 0);
+      runInternalChecks();
+    }
+
+    init();
+  </script>
+</body>
+</html>

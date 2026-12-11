@@ -1,0 +1,26 @@
+{
+  "Parameters/param_2_distribution": [
+    {
+      "step": 100,
+      "values": [
+        3.8173113094721858
+      ]
+    }
+  ],
+  "Parameters/param_3_distribution": [
+    {
+      "step": 100,
+      "values": [
+        2.605770436490727
+      ]
+    }
+  ],
+  "Parameters/param_4_distribution": [
+    {
+      "step": 100,
+      "values": [
+        4.423081745962914
+      ]
+    }
+  ]
+}
