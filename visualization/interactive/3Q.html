@@ -209,6 +209,9 @@
     .legend .tgt { color: var(--target); }
     .legend .neg { color: var(--neg); }
     .legend .neg i { border-top-style: dashed; }
+    .legend i.dash { border-top-style: dashed; }
+    .legend svg { width: 16px; height: 16px; margin-right: 5px; vertical-align: -3px; }
+    .legend .uu { color: #a16207; }
     .legend b { font-weight: 600; color: var(--ink); }
 
     .side {
@@ -468,7 +471,7 @@
     /* ---------- 网络图里的 SVG 动效 ---------- */
     .edge { transition: stroke-width 0.2s ease; }
     .edge.flash { filter: drop-shadow(0 0 6px rgba(124, 58, 237, 0.55)); }
-    .node-hit { cursor: pointer; }
+    .node-hit { cursor: pointer; touch-action: none; }
 
     /* ---------- 嵌入幻灯片（?mode=presentation）---------- */
     body.presentation .controls,
@@ -547,15 +550,18 @@
     <section class="card network-card">
       <div class="card-head">
         <h2>网络</h2>
-        <span class="hint">点击神经元可在高级设置里查看和修改</span>
+        <span class="hint">每层一根数轴，点的高度 = 数值；未固定的 x 可以上下拖动</span>
       </div>
       <svg id="networkSvg" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="legend">
-        <span class="fwd"><i></i><b>w_f</b> 前向权重</span>
-        <span class="bwd"><i></i><b>w_b</b> 反向权重</span>
-        <span class="neg"><i></i>负权重</span>
-        <span class="tgt"><i></i>目标 / 被固定为目标</span>
-        <span>圆里是神经元状态 <b>x</b>；<b>vf</b> 前一层送来的预测，<b>vb</b> 后一层送回的预测，<b>u</b> 隐藏层电位（x = max(u, 0)）</span>
+        <span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#fff" stroke="#334155" stroke-width="2"/></svg><b>x</b> 神经元状态</span>
+        <span class="fwd"><svg viewBox="0 0 16 16"><rect x="1" y="4" width="14" height="8" rx="4" fill="#fff" stroke="currentColor" stroke-width="2"/></svg><b>vf</b> 前一层送来的预测</span>
+        <span class="bwd"><svg viewBox="0 0 16 16"><rect x="1" y="4" width="14" height="8" rx="4" fill="#fff" stroke="currentColor" stroke-width="2"/></svg><b>vb</b> 后一层送回的预测</span>
+        <span class="uu"><svg viewBox="0 0 16 16"><polygon points="8,1.5 14.5,8 8,14.5 1.5,8" fill="#fdf0d5" stroke="currentColor" stroke-width="1.8"/></svg><b>u</b> 电位，x = max(u, 0)</span>
+        <span class="fwd"><i></i>w_f</span>
+        <span class="bwd"><i class="dash"></i>w_b</span>
+        <span class="tgt"><i class="dash"></i>目标</span>
+        <span>纵轴就是数值。vf 从左边（前一层）来，vb 从右边（后一层）来；推断时 x 被拉到两者中间，学习改权重让 vf、vb 与 x 对齐</span>
       </div>
       <div class="value-tooltip" id="valueTooltip" hidden></div>
     </section>
@@ -1439,6 +1445,8 @@
       autoRemaining: 0,
       energyHistory: [],
       drag: null,
+      axisScale: null,
+      netGeom: null,
       lastRunMode: "predict",
       activeMode: null,
     };
@@ -1647,6 +1655,7 @@
     }
 
     function rebuildModel() {
+      state.axisScale = null;
       syncConfigFromInputs();
       const previousInputs = getCurrentInputValues();
       state.inputDefaults = sizedVector(state.dims[0], previousInputs, 1);
@@ -2257,26 +2266,48 @@
       return weightFlashActive() ? "update" : state.stage;
     }
 
-    // ---------- 网络图 ----------
-    const NET = Object.freeze({ width: 1000, height: 520, left: 120, right: 790, top: 150, bottom: 400 });
-
-    function networkLayout() {
-      const layers = state.dims.length;
-      const maxNodes = Math.max(...state.dims);
-      const radius = maxNodes === 1 ? 66 : Math.max(20, Math.min(50, 220 / maxNodes));
-      const columns = state.dims.map((dim, layer) => {
-        const x = NET.left + ((NET.right - NET.left) * layer) / Math.max(1, layers - 1);
-        const span = Math.min(NET.bottom - NET.top, (dim - 1) * radius * 3.1);
-        const nodes = Array.from({ length: dim }, (_, index) => ({
-          x,
-          y: (NET.top + NET.bottom) / 2 - span / 2 + (dim === 1 ? 0 : (span * index) / (dim - 1)),
-        }));
-        return { x, nodes };
+    // ---------- 网络图：每层一根竖直数轴，x / u / vf / vb 按数值在轴上上下移动 ----------
+    function collectAxisValues() {
+      const model = state.model;
+      const last = state.dims.length - 1;
+      const values = [0, 1];
+      state.dims.forEach((_, layer) => {
+        values.push(...Array.from(model.xs[layer]), ...Array.from(model.us[layer]));
+        if (layer > 0) {
+          values.push(...Array.from(model.vfs[layer]));
+        }
+        if (layer < last) {
+          values.push(...Array.from(model.vbs[layer]));
+        }
       });
-      return { radius, columns };
+      values.push(...state.targets.map(Number));
+      return values.filter(Number.isFinite);
     }
 
-    function ensureArrowMarkers(svg) {
+    function niceStep(range) {
+      const raw = range / 6;
+      const power = 10 ** Math.floor(Math.log10(raw));
+      const unit = raw / power;
+      return (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 2.5 ? 2.5 : unit <= 5 ? 5 : 10) * power;
+    }
+
+    // 纵轴范围只扩不缩（重来时重置），数值变化时轴不会跟着抖
+    function axisScale() {
+      const values = collectAxisValues();
+      const lo = Math.min(...values);
+      const hi = Math.max(...values);
+      const current = state.axisScale;
+      if (current && lo >= current.min && hi <= current.max) {
+        return current;
+      }
+      const min = Math.min(lo, current ? current.min : lo);
+      const max = Math.max(hi, current ? current.max : hi);
+      const pad = Math.max(0.15, (max - min) * 0.08);
+      state.axisScale = { min: min - pad, max: max + pad, step: niceStep(max - min + 2 * pad) };
+      return state.axisScale;
+    }
+
+    function ensureArrowMarkers(svg, size) {
       const defs = svgEl("defs");
       [
         ["arrow-fwd", "var(--fwd)"],
@@ -2286,10 +2317,11 @@
         const marker = svgEl("marker", {
           id,
           viewBox: "0 0 10 10",
-          refX: 8,
+          refX: 9,
           refY: 5,
-          markerWidth: 5,
-          markerHeight: 5,
+          markerUnits: "userSpaceOnUse",
+          markerWidth: size,
+          markerHeight: size,
           orient: "auto-start-reverse",
         });
         marker.appendChild(svgEl("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: color }));
@@ -2298,49 +2330,46 @@
       svg.appendChild(defs);
     }
 
-    function drawWeightEdge(group, from, to, weight, { direction, radius, bend, showLabel }) {
-      const isForward = direction === "f";
+    function haloText(attrs, text, k) {
+      return svgEl("text", { stroke: "#fff", "stroke-width": 5 * k, "paint-order": "stroke", "stroke-linejoin": "round", ...attrs }, text);
+    }
+
+    // 权重连线：前向 = x(前一层) → vf(后一层)，反向 = x(后一层) → vb(前一层)
+    function drawWeightLink(group, from, to, weight, { forward, k, gap, showLabel, maxWeight }) {
       const negative = weight < 0;
-      const color = negative ? "var(--neg)" : isForward ? "var(--fwd)" : "var(--bwd)";
-      const marker = negative ? "arrow-neg" : isForward ? "arrow-fwd" : "arrow-bwd";
-      const offsetY = isForward ? -16 : 16;
-      const sx = from.x + (isForward ? radius : -radius) * 0.96;
-      const ex = to.x + (isForward ? -radius - 6 : radius + 6);
-      const sy = from.y + offsetY;
-      const ey = to.y + offsetY;
+      const color = negative ? "var(--neg)" : forward ? "var(--fwd)" : "var(--bwd)";
+      const marker = negative ? "arrow-neg" : forward ? "arrow-fwd" : "arrow-bwd";
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const length = Math.max(1, Math.hypot(dx, dy));
+      const sx = from.x + (dx / length) * from.r;
+      const sy = from.y + (dy / length) * from.r;
+      const ux = Math.abs(dx / length);
+      const uy = Math.abs(dy / length);
+      const reach = Math.min(to.hw / Math.max(1e-6, ux), to.hh / Math.max(1e-6, uy)) + gap;
+      const ex = to.x - (dx / length) * reach;
+      const ey = to.y - (dy / length) * reach;
+      const bend = (forward ? -1 : 1) * 34 * k;
       const cx = (sx + ex) / 2;
-      const cy = (sy + ey) / 2 + (isForward ? -bend : bend);
-      const width = 2 + 7 * Math.min(1, Math.abs(weight) / 2.5);
-      const path = svgEl("path", {
-        d: `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`,
-        fill: "none",
-        stroke: color,
-        "stroke-width": width,
-        "stroke-linecap": "round",
-        "stroke-dasharray": negative ? "10 8" : "none",
-        "marker-end": `url(#${marker})`,
-        class: `edge${weightFlashActive() ? " flash" : ""}`,
-      });
-      group.appendChild(path);
+      const cy = (sy + ey) / 2 + bend;
+      group.appendChild(
+        svgEl("path", {
+          d: `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`,
+          fill: "none",
+          stroke: color,
+          "stroke-width": (1.5 + 4.5 * Math.min(1, Math.abs(weight) / maxWeight)) * k,
+          "stroke-linecap": "round",
+          "stroke-dasharray": forward ? "none" : `${7 * k} ${6 * k}`,
+          "stroke-opacity": forward ? 0.9 : 0.8,
+          "marker-end": `url(#${marker})`,
+          class: `edge${weightFlashActive() ? " flash" : ""}`,
+        })
+      );
       if (showLabel) {
         const lx = 0.25 * sx + 0.5 * cx + 0.25 * ex;
-        const ly = 0.25 * sy + 0.5 * cy + 0.25 * ey + (isForward ? -14 : 26);
+        const ly = 0.25 * sy + 0.5 * cy + 0.25 * ey + (forward ? -10 * k : 22 * k);
         group.appendChild(
-          svgEl(
-            "text",
-            {
-              x: lx,
-              y: ly,
-              "text-anchor": "middle",
-              "font-size": 24,
-              "font-weight": 700,
-              fill: color,
-              stroke: "#fff",
-              "stroke-width": 6,
-              "paint-order": "stroke",
-            },
-            `${isForward ? "w_f" : "w_b"} ${fmt(weight)}`
-          )
+          haloText({ x: lx, y: ly, "text-anchor": "middle", "font-size": 17 * k, "font-weight": 700, fill: color }, `${forward ? "w_f" : "w_b"} ${fmt(weight)}`, k)
         );
       }
     }
@@ -2348,144 +2377,185 @@
     function renderSvg() {
       const svg = dom.svg;
       svg.innerHTML = "";
-      ensureArrowMarkers(svg);
+      const { W, H } = fitViewBox(svg, 1000, 560);
+      const k = Math.max(0.78, Math.min(1.4, Math.min(W / 960, H / 500)));
+      ensureArrowMarkers(svg, 13 * k);
       const model = state.model;
-      const { radius, columns } = networkLayout();
       const clamp = getDisplayClamp();
-      const lastLayer = state.dims.length - 1;
+      const last = state.dims.length - 1;
+      const single = isSingleChain();
       const stage = displayStage();
       const isLearnView = stage === "learn" || stage === "update";
+      const scale = axisScale();
 
-      // 层标题（放在最上面那个神经元上方）
-      const topNodeY = Math.min(...columns.flatMap((column) => column.nodes.map((node) => node.y)));
-      const titleY = Math.max(40, topNodeY - radius - 78);
-      columns.forEach((column, layer) => {
-        svg.appendChild(
-          svgEl("text", { x: column.x, y: titleY, "text-anchor": "middle", "font-size": 30, "font-weight": 700, fill: "var(--ink)" }, layerName(layer))
+      // 版面
+      const titleY = 30 * k;
+      const top = titleY + 64 * k;
+      const bottom = H - 20 * k;
+      const axisX = 58 * k;
+      const left = axisX + 70 * k;
+      const right = W - 140 * k;
+      const yOf = (value) => bottom - ((value - scale.min) / (scale.max - scale.min)) * (bottom - top);
+      state.netGeom = { top, bottom, scale };
+
+      const r = single ? 24 * k : Math.max(9 * k, Math.min(16 * k, 90 * k / Math.max(...state.dims)));
+      const pillW = single ? 68 * k : 11 * k;
+      const pillH = single ? 26 * k : 11 * k;
+      const offset = r + 8 * k + pillW / 2;
+      const poles = state.dims.map((dim, layer) => {
+        const x = state.dims.length === 1 ? (left + right) / 2 : left + ((right - left) * layer) / last;
+        const spread = Math.min(2.6 * r + 2 * offset, 260 * k / Math.max(1, dim));
+        const nodes = Array.from({ length: dim }, (_, index) => {
+          const baseX = x + (index - (dim - 1) / 2) * spread;
+          return {
+            baseX,
+            x: { x: baseX, y: yOf(model.xs[layer][index]), r },
+            u: { x: baseX, y: yOf(model.us[layer][index]) },
+            vf: { x: baseX - offset, y: yOf(model.vfs[layer][index]), hw: pillW / 2, hh: pillH / 2 },
+            vb: { x: baseX + offset, y: yOf(model.vbs[layer][index]), hw: pillW / 2, hh: pillH / 2 },
+          };
+        });
+        return { x, spread, nodes };
+      });
+
+      // 数值刻度和横向网格
+      const grid = svgEl("g");
+      let tickStep = scale.step;
+      while ((scale.max - scale.min) / tickStep > 8) {
+        tickStep *= 2;
+      }
+      for (let value = Math.ceil(scale.min / tickStep) * tickStep; value <= scale.max + 1e-9; value += tickStep) {
+        const y = yOf(value);
+        const isZero = Math.abs(value) < 1e-9;
+        grid.appendChild(
+          svgEl("line", { x1: axisX + 8 * k, x2: W - 12 * k, y1: y, y2: y, stroke: isZero ? "#cbd5e1" : "var(--line)", "stroke-width": isZero ? 1.6 : 1, "stroke-dasharray": isZero ? "none" : `${4 * k} ${6 * k}` })
         );
+        grid.appendChild(
+          svgEl("text", { x: axisX, y: y + 5 * k, "text-anchor": "end", "font-size": 14 * k, fill: "var(--muted)" }, fmt(value, tickStep < 1 ? (tickStep < 0.1 ? 2 : 1) : 0))
+        );
+      }
+      svg.appendChild(grid);
+
+      // 每层一根竖直数轴 + 层标题
+      poles.forEach((pole, layer) => {
+        const xs = pole.nodes.map((node) => node.baseX);
+        const half = r + 12 * k;
+        svg.appendChild(
+          svgEl("rect", { x: Math.min(...xs) - half, y: top - 12 * k, width: Math.max(...xs) - Math.min(...xs) + 2 * half, height: bottom - top + 24 * k, rx: half, fill: "#eef2f7", stroke: "#e2e8f0" })
+        );
+        svg.appendChild(svgEl("text", { x: pole.x, y: titleY, "text-anchor": "middle", "font-size": 24 * k, "font-weight": 700, fill: "var(--ink)" }, layerName(layer)));
         let tag = "自由推断";
         let tagColor = "var(--muted)";
         if (layer === 0) {
           tag = `固定为输入 ${fmt(model.xs[0][0])}`;
           tagColor = "var(--fwd)";
-        } else if (layer === lastLayer && isLearnView) {
+        } else if (layer === last && isLearnView) {
           tag = "固定为目标";
           tagColor = "var(--target)";
         }
-        svg.appendChild(svgEl("text", { x: column.x, y: titleY + 34, "text-anchor": "middle", "font-size": 20, fill: tagColor }, tag));
+        svg.appendChild(svgEl("text", { x: pole.x, y: titleY + 26 * k, "text-anchor": "middle", "font-size": 16 * k, fill: tagColor }, tag));
+      });
+
+      // 目标：输出层数轴上的橙色虚线
+      poles[last].nodes.forEach((node, index) => {
+        const target = Number(state.targets[index]);
+        const y = yOf(target);
+        svg.appendChild(
+          svgEl("line", { x1: node.baseX - r - 6 * k, x2: node.baseX + r + 34 * k, y1: y, y2: y, stroke: "var(--target)", "stroke-width": 2.5 * k, "stroke-dasharray": `${8 * k} ${6 * k}` })
+        );
+        svg.appendChild(
+          haloText({ x: node.baseX + r + 40 * k, y: y + 6 * k, "font-size": 17 * k, "font-weight": 700, fill: "var(--target)" }, single ? `目标 ${fmt(target)}` : fmt(target), k)
+        );
       });
 
       // 权重连线
       if (state.showWeights) {
-        const edges = svgEl("g");
-        for (let layer = 0; layer < lastLayer; layer += 1) {
+        const links = svgEl("g");
+        const weights = [];
+        model.forwardWeights.forEach((w) => weights.push(...Array.from(w)));
+        model.backwardWeights.forEach((w) => weights.push(...Array.from(w)));
+        const maxWeight = Math.max(1, ...weights.map(Math.abs));
+        for (let layer = 0; layer < last; layer += 1) {
           const rows = state.dims[layer + 1];
           const cols = state.dims[layer];
           const showLabel = rows * cols === 1;
-          const bend = rows * cols === 1 ? 34 : 14;
           for (let row = 0; row < rows; row += 1) {
             for (let col = 0; col < cols; col += 1) {
-              const pre = columns[layer].nodes[col];
-              const post = columns[layer + 1].nodes[row];
-              drawWeightEdge(edges, pre, post, model.forwardWeights[layer][row * cols + col], {
-                direction: "f",
-                radius,
-                bend,
-                showLabel,
+              const pre = poles[layer].nodes[col];
+              const post = poles[layer + 1].nodes[row];
+              drawWeightLink(links, pre.x, post.vf, model.forwardWeights[layer][row * cols + col], {
+                forward: true, k, gap: 2 * k, showLabel, maxWeight,
               });
               // backwardWeights[layer] 是 (dims[layer] × dims[layer+1])：从后一层的 row 送回前一层的 col
-              drawWeightEdge(edges, post, pre, model.backwardWeights[layer][col * rows + row], {
-                direction: "b",
-                radius,
-                bend,
-                showLabel,
+              drawWeightLink(links, post.x, pre.vb, model.backwardWeights[layer][col * rows + row], {
+                forward: false, k, gap: 2 * k, showLabel, maxWeight,
               });
             }
           }
         }
-        svg.appendChild(edges);
+        svg.appendChild(links);
       }
 
-      // 神经元
-      columns.forEach((column, layer) => {
-        column.nodes.forEach((node, index) => {
-          const group = svgEl("g", { class: "node-hit" });
-          group.dataset.layer = String(layer);
-          group.dataset.index = String(index);
+      // 神经元：x 圆点，vf / vb 方块，u 菱形，都按数值落在本层数轴上
+      poles.forEach((pole, layer) => {
+        pole.nodes.forEach((node, index) => {
+          const group = svgEl("g");
+          // 预测误差：x 与 vf、vb 之间的连线
+          if (layer > 0) {
+            group.appendChild(svgEl("line", { x1: node.x.x, y1: node.x.y, x2: node.vf.x, y2: node.vf.y, stroke: "var(--fwd)", "stroke-opacity": 0.35, "stroke-width": 3 * k }));
+          }
+          if (layer < last) {
+            group.appendChild(svgEl("line", { x1: node.x.x, y1: node.x.y, x2: node.vb.x, y2: node.vb.y, stroke: "var(--bwd)", "stroke-opacity": 0.35, "stroke-width": 3 * k }));
+          }
+          // u：只在和 x 不同（ReLU 截断）时单独露出来
+          const u = model.us[layer][index];
+          const x = model.xs[layer][index];
+          if (layer > 0 && layer < last && Math.abs(u - x) > 0.02) {
+            const d = 10 * k;
+            group.appendChild(svgEl("line", { x1: node.u.x, y1: node.u.y, x2: node.x.x, y2: node.x.y, stroke: "#a16207", "stroke-width": 1.5 * k, "stroke-dasharray": `${3 * k} ${4 * k}` }));
+            group.appendChild(svgEl("polygon", { points: `${node.u.x},${node.u.y - d} ${node.u.x + d},${node.u.y} ${node.u.x},${node.u.y + d} ${node.u.x - d},${node.u.y}`, fill: "#fdf0d5", stroke: "#a16207", "stroke-width": 2 * k }));
+            if (single) {
+              group.appendChild(haloText({ x: node.u.x + d + 6 * k, y: node.u.y + 5 * k, "font-size": 15 * k, fill: "#a16207" }, `u ${fmt(u)}`, k));
+            }
+          }
+          const drawPill = (point, color, label, value) => {
+            group.appendChild(svgEl("rect", { x: point.x - pillW / 2, y: point.y - pillH / 2, width: pillW, height: pillH, rx: single ? pillH / 2 : 3 * k, fill: "#fff", stroke: color, "stroke-width": 2.4 * k }));
+            if (single) {
+              const text = svgEl("text", { x: point.x, y: point.y + 5 * k, "text-anchor": "middle", "font-size": 14 * k, fill: "var(--ink)" });
+              text.appendChild(svgEl("tspan", { "font-weight": 700, fill: color }, `${label} `));
+              text.appendChild(svgEl("tspan", {}, fmt(value)));
+              group.appendChild(text);
+            }
+          };
+          if (layer > 0) {
+            drawPill(node.vf, "var(--fwd)", "vf", model.vfs[layer][index]);
+          }
+          if (layer < last) {
+            drawPill(node.vb, "var(--bwd)", "vb", model.vbs[layer][index]);
+          }
+
+          // x：可上下拖动（未被固定时）
           const clamped = clamp[layer][index];
-          const isTargetClamp = clamped && layer === lastLayer && isLearnView;
+          const isTargetClamp = clamped && layer === last && isLearnView;
           const fill = isTargetClamp ? "var(--target-soft)" : clamped ? "var(--fwd-soft)" : "#fff";
           const stroke = isTargetClamp ? "var(--target)" : clamped ? "var(--fwd)" : "#334155";
-          const selected = state.selectedNode.layer === layer && state.selectedNode.index === index;
-          if (selected && !PRESENTATION_MODE) {
-            group.appendChild(
-              svgEl("circle", { cx: node.x, cy: node.y, r: radius + 9, fill: "none", stroke: "var(--faint)", "stroke-width": 2, "stroke-dasharray": "4 6" })
-            );
+          const hit = svgEl("g", { class: "node-hit" });
+          hit.dataset.layer = String(layer);
+          hit.dataset.index = String(index);
+          hit.style.cursor = clamped ? "pointer" : "ns-resize";
+          if (state.userSelected && state.selectedNode.layer === layer && state.selectedNode.index === index && !PRESENTATION_MODE) {
+            hit.appendChild(svgEl("circle", { cx: node.x.x, cy: node.x.y, r: r + 6 * k, fill: "none", stroke: "var(--faint)", "stroke-width": 2, "stroke-dasharray": "4 5" }));
           }
-          group.appendChild(svgEl("circle", { cx: node.x, cy: node.y, r: radius, fill, stroke, "stroke-width": clamped ? 5 : 3.5 }));
-          const fontSize = Math.max(14, Math.round(radius * 0.56));
-          group.appendChild(
-            svgEl(
-              "text",
-              { x: node.x, y: node.y + fontSize * 0.36, "text-anchor": "middle", "font-size": fontSize, "font-weight": 700, fill: "var(--ink)" },
-              fmt(model.xs[layer][index])
-            )
-          );
-
-          // 节点下方的小字读数
-          if (isSingleChain()) {
-            const rows = [];
-            if (layer < lastLayer) {
-              rows.push(["vb", model.vbs[layer][index], "var(--bwd)"]);
-            }
-            if (layer > 0) {
-              rows.push(["vf", model.vfs[layer][index], "var(--fwd)"]);
-            }
-            if (layer > 0 && layer < lastLayer) {
-              rows.push(["u", model.us[layer][index], "var(--muted)"]);
-            }
-            rows.forEach(([label, value, color], rowIndex) => {
-              const text = svgEl("text", {
-                x: node.x,
-                y: node.y + radius + 32 + rowIndex * 28,
-                "text-anchor": "middle",
-                "font-size": 21,
-                fill: color,
-              });
-              const key = svgEl("tspan", { "font-weight": 700 }, `${label} `);
-              text.appendChild(key);
-              text.appendChild(svgEl("tspan", { fill: "var(--ink)" }, fmt(value)));
-              group.appendChild(text);
-            });
+          hit.appendChild(svgEl("circle", { cx: node.x.x, cy: node.x.y, r, fill, stroke, "stroke-width": (clamped ? 4 : 3) * k }));
+          if (single) {
+            hit.appendChild(svgEl("text", { x: node.x.x, y: node.x.y + 5 * k, "text-anchor": "middle", "font-size": 14.5 * k, "font-weight": 700, fill: "var(--ink)" }, fmt(x)));
           }
-
-          group.addEventListener("pointerdown", onNodePointerDown);
-          group.addEventListener("contextmenu", onNodeContextMenu);
+          hit.addEventListener("pointerdown", onNodePointerDown);
+          hit.addEventListener("contextmenu", onNodeContextMenu);
+          group.appendChild(hit);
           svg.appendChild(group);
         });
       });
-
-      // 目标标记
-      const outColumn = columns[lastLayer];
-      outColumn.nodes.forEach((node, index) => {
-        const target = Number(state.targets[index]);
-        const x = node.x + radius + 26;
-        const label = svgEl("g");
-        label.appendChild(svgEl("rect", { x, y: node.y - 22, width: 124, height: 44, rx: 22, fill: "var(--target-soft)", stroke: "var(--target)", "stroke-width": 2 }));
-        label.appendChild(
-          svgEl("text", { x: x + 62, y: node.y + 8, "text-anchor": "middle", "font-size": 21, "font-weight": 700, fill: "var(--target)" }, `目标 ${fmt(target)}`)
-        );
-        svg.appendChild(label);
-      });
-
-      // 视图框按版面几何确定：内容居中、尽量放大
-      const allY = columns.flatMap((column) => column.nodes.map((node) => node.y));
-      const readoutRows = isSingleChain() ? (state.dims.length > 2 ? 3 : 1) : 0;
-      const minX = NET.left - radius - 40;
-      const maxX = NET.right + radius + 26 + 124 + 16;
-      const minY = titleY - 40;
-      const maxY = Math.max(...allY) + radius + (readoutRows ? 32 + 28 * (readoutRows - 1) + 16 : 24);
-      svg.setAttribute("viewBox", `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
     }
 
     function fitViewBox(svg, fallbackW, fallbackH) {
@@ -2703,7 +2773,55 @@
     function onNodePointerDown(event) {
       const layer = Number(event.currentTarget.dataset.layer);
       const index = Number(event.currentTarget.dataset.index);
+      state.userSelected = true;
       setSelectedNode(layer, index);
+      if (event.button !== 0 || getDisplayClamp()[layer][index]) {
+        return;
+      }
+      event.preventDefault();
+      state.drag = { layer, index };
+    }
+
+    function valueFromClient(clientX, clientY) {
+      const ctm = dom.svg.getScreenCTM();
+      if (!ctm || !state.netGeom) {
+        return null;
+      }
+      const point = dom.svg.createSVGPoint();
+      point.x = clientX;
+      point.y = clientY;
+      const local = point.matrixTransform(ctm.inverse());
+      const { top, bottom, scale } = state.netGeom;
+      const y = Math.max(top, Math.min(bottom, local.y));
+      return scale.min + ((bottom - y) / (bottom - top)) * (scale.max - scale.min);
+    }
+
+    function onGlobalPointerMove(event) {
+      if (!state.drag) {
+        return;
+      }
+      event.preventDefault();
+      const value = valueFromClient(event.clientX, event.clientY);
+      if (value === null) {
+        return;
+      }
+      const { layer, index } = state.drag;
+      state.model.xs[layer][index] = value;
+      state.model.us[layer][index] = value;
+      if (layer === 0) {
+        state.inputDefaults[index] = value;
+      }
+      state.model.updateVs();
+      dom.nodeValueInput.value = value.toFixed(4);
+      renderAll();
+    }
+
+    function onGlobalPointerUp() {
+      if (!state.drag) {
+        return;
+      }
+      state.drag = null;
+      renderAll();
     }
 
     function installEvents() {
@@ -2828,6 +2946,8 @@
       });
 
       window.addEventListener("resize", () => renderAll());
+      window.addEventListener("pointermove", onGlobalPointerMove);
+      window.addEventListener("pointerup", onGlobalPointerUp);
 
       // 顶栏控制
       dom.playBtn.addEventListener("click", togglePlay);
