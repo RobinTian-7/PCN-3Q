@@ -4,19 +4,19 @@
 
 这份教程是按你当前仓库里的实现写的，不是泛泛介绍。核心代码在：
 
-- `PCN_0/ThreeQ_predictive_demo.py`
-- `PCN_0/visualization.py`
-- `learning_problem/XOR.py`
+- `threeq/ThreeQ_predictive_demo.py`
+- `visualization/visualization.py`
+- `threeq/baselines/XOR.py`
 
 先说结论：
 
 1. 你这个仓库里的 `ThreeQ` 可以学 `XOR`，但默认参数不一定行，`update_u_with="increment"` 比 `mean` 稳定很多。
 2. `two-moons` 比 `XOR` 难，当前实现用 `one-hot` 输出比单标量输出更稳。
-3. `learning_problem/XOR.py` 是普通神经网络 + SGD 的 XOR 基线，不是 ThreeQ；它适合看“权重轨迹”，但不能直接代表 ThreeQ 的学习行为。
+3. `threeq/baselines/XOR.py` 是普通神经网络 + SGD 的 XOR 基线，不是 ThreeQ；它适合看“权重轨迹”，但不能直接代表 ThreeQ 的学习行为。
 
 ## 1. 先弄清楚这个仓库里的 ThreeQ 在做什么
 
-从 `PCN_0/ThreeQ_predictive_demo.py` 看，这个模型不是普通的反向传播 MLP，而是一个带前向权重和后向权重的局部学习模型：
+从 `threeq/ThreeQ_predictive_demo.py` 看，这个模型不是普通的反向传播 MLP，而是一个带前向权重和后向权重的局部学习模型：
 
 - `predict(x)`：自由相，给定输入，只让网络自己松弛，输出预测值。
 - `learn(x, y)`：夹紧相，同时给输入和目标，让隐藏层松弛，再按局部规则更新权重。
@@ -159,7 +159,7 @@ y = torch.tensor([
 import sys
 import torch
 
-sys.path.append("PCN_0")
+sys.path.append("threeq")
 from ThreeQ_predictive_demo import ThreeQPredictiveDemo
 
 X = torch.tensor([
@@ -224,7 +224,7 @@ XOR 的可视化建议分成两种。
 
 ### 7.1 看单个样本的内部动力学
 
-你仓库已经有现成脚本：`PCN_0/visualization.py`
+你仓库已经有现成脚本：`visualization/visualization.py`
 
 它更适合看：
 
@@ -235,7 +235,7 @@ XOR 的可视化建议分成两种。
 示例命令：
 
 ```bash
-python3 PCN_0/visualization.py \
+python3 visualization/visualization.py \
   --data_mode manual \
   --train_mode batch_rounds \
   --dims 2 8 1 \
@@ -246,8 +246,8 @@ python3 PCN_0/visualization.py \
   --ws_lr 0.01 \
   --num_inference_iterations 100 \
   --update_u_with increment \
-  --save_plot_path PCN_0/runs/xor_single_energy.png \
-  --save_weight_plot_path PCN_0/runs/xor_single_weight.png
+  --save_plot_path visualization/runs/xor_single_energy.png \
+  --save_weight_plot_path visualization/runs/xor_single_weight.png
 ```
 
 这个命令的意义是：
@@ -302,7 +302,7 @@ plt.show()
 - 四个数据点是否落在正确区域，说明分类边界是否学对
 - 如果边界不是直线，说明模型确实学到了非线性结构
 
-### 7.3 关于 `learning_problem/XOR.py`
+### 7.3 关于 `threeq/baselines/XOR.py`
 
 这个文件也会画图，但它是普通网络：
 
@@ -384,7 +384,7 @@ from sklearn.datasets import make_moons
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-sys.path.append("PCN_0")
+sys.path.append("threeq")
 from ThreeQ_predictive_demo import ThreeQPredictiveDemo
 
 X, y = make_moons(n_samples=400, noise=0.12, random_state=1)
@@ -573,9 +573,9 @@ with torch.no_grad():
 
 ### 仓库内代码
 
-- `PCN_0/ThreeQ_predictive_demo.py`
-- `PCN_0/visualization.py`
-- `learning_problem/XOR.py`
+- `threeq/ThreeQ_predictive_demo.py`
+- `visualization/visualization.py`
+- `threeq/baselines/XOR.py`
 
 ### 官方文档
 

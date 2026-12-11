@@ -212,7 +212,7 @@ def build_california_housing_datasets(train_size: int, test_size: int, seed: int
         ) from e
 
     if data_home is None:
-        repo_root = Path(__file__).resolve().parents[2]
+        repo_root = Path(__file__).resolve().parents[1]
         data_home = str(repo_root / "data" / "sklearn")
 
     X, y = fetch_california_housing(data_home=data_home, return_X_y=True, as_frame=False)

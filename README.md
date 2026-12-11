@@ -9,48 +9,65 @@
 
 ## 目录结构
 
+代码按三类整理：**PCN 代码**、**3Q 代码**、**可视化**。各类下的 `legacy/` 是早期版本，已不再使用，留作参考，不保证能直接运行。
+
 ```
 PCN-3Q/
-├── paper/                       论文（bioRxiv 2026，CC BY 4.0）及引用信息
-├── code/
-│   ├── PCN_0/                   主要代码
-│   │   ├── PCN.py                   PCN 实现（housing / linear 数据集）
-│   │   ├── ThreeQ_predictive_demo.py  3Q 模型（demo / housing / xor / two_moon）
-│   │   ├── visualization.py         训练过程中能量与权重的可视化
-│   │   ├── generate_vis.py          生成交互式 PCN 可视化网页（依赖 generate_vis_support.py）
-│   │   ├── linear_vis.html          生成好的 PCN 交互可视化
-│   │   ├── PCN_INTEERACTIVE/        3Q 交互演示网页（3Q.html）及实现计划
-│   │   ├── PCNnote.ipynb            学习笔记
-│   │   ├── barlowtwin.md            在 3Q 中加入 Barlow Twins 去冗余项的说明
-│   │   ├── question.md              过程中的问题记录
-│   │   ├── runs/                    实验图（housing / XOR / two-moons）
-│   │   └── not_use/                 早期版本代码（已弃用，留作参考）
-│   ├── learning_problem/XOR.py      XOR 学习问题与权重轨迹
-│   ├── numpy_prototype/             最早的 numpy 版 PCN 原型
-│   ├── PCN_note.ipynb               PCN 概念笔记
-│   └── THREEQ_XOR_TWOMOONS_TUTORIAL.md  3Q 在 XOR 和 two-moons 上的训练与可视化教程
-├── slides/                      展示用网页：3Q.html（3Q 交互演示）、PCN.HTML（PCN 训练可视化）
-├── results/                     3Q 训练指标与趋势图
-└── third_party/                 相关开源仓库（git 子模块）
-    ├── PDM/                     论文官方代码 Bogacz-Group/PDM（MIT）
-    └── PCN-Demo/                PCN 学习示例 MenlinYan/PCN-Demo
+├── pcn/                             ── PCN 代码相关
+│   ├── PCN.py                           PCN 实现（housing / linear 数据集）
+│   ├── PCN_note.ipynb                   PCN 概念笔记与实验（可视化用 PCN-Demo 的 Tools）
+│   ├── PCNnote.ipynb                    PCN 学习笔记
+│   ├── question.md                      过程中的问题记录
+│   ├── numpy_prototype/                 最早的 numpy 版 PCN 原型及其运行记录
+│   ├── checkpoints/                     PCN 训练保存的检查点
+│   └── legacy/                          早期 PCN 版本（线性、非线性、双向 PCN 等）
+├── threeq/                          ── 3Q 代码相关
+│   ├── ThreeQ_predictive_demo.py        3Q 模型（demo / housing / xor / two_moon）
+│   ├── THREEQ_XOR_TWOMOONS_TUTORIAL.md  3Q 在 XOR 和 two-moons 上的训练与可视化教程
+│   ├── barlowtwin.md                    在 3Q 中加入 Barlow Twins 去冗余项的说明
+│   ├── baselines/XOR.py                 XOR 的普通反向传播网络基线，用来和 3Q 对比
+│   ├── checkpoints/                     3Q 训练保存的检查点
+│   └── legacy/                          早期 3Q 版本
+├── visualization/                   ── 可视化相关
+│   ├── visualization.py                 3Q 训练过程中能量与权重对齐的趋势图
+│   ├── generate_vis.py                  生成 PCN 交互可视化网页（依赖 generate_vis_support.py）
+│   ├── interactive/                     可直接用浏览器打开的网页
+│   │   ├── 3Q.html                          3Q 交互演示（最新版）
+│   │   ├── 3Q_v0.html                       3Q 交互演示（早期版）及 3Q_interactive_PLAN.md 实现计划
+│   │   ├── PCN_training.html                PCN 训练过程可视化
+│   │   └── PCN_linear_vis.html              generate_vis.py 生成的 PCN 可视化
+│   ├── figures/
+│   │   ├── pcn/                             PCN 可视化图和动图
+│   │   └── threeq/                          3Q 结果图：housing/、xor_two_moons/、training_trends/（含指标数据）、early/
+│   └── legacy/                          早期可视化脚本
+├── paper/                           论文（bioRxiv 2026，CC BY 4.0）及引用信息
+└── third_party/                     相关开源仓库（git 子模块）
+    ├── PDM/                             论文官方代码 Bogacz-Group/PDM（MIT）
+    └── PCN-Demo/                        PCN 学习示例 MenlinYan/PCN-Demo
 ```
 
 ## 快速开始
+
+以下命令都在仓库根目录运行。
 
 ```bash
 git clone --recurse-submodules https://github.com/RobinTian-7/PCN-3Q.git
 cd PCN-3Q
 pip install torch torchvision numpy matplotlib seaborn scikit-learn imageio tqdm
 
-cd code/PCN_0
-python PCN.py --dataset linear                      # PCN
-python ThreeQ_predictive_demo.py --dataset xor      # 3Q 模型，XOR
-python ThreeQ_predictive_demo.py --dataset two_moon # 3Q 模型，two-moons
-python generate_vis.py --dataset linear --dims 2 4 1  # 生成 PCN 交互可视化网页
+# PCN
+python pcn/PCN.py --dataset linear
+
+# 3Q 模型（结果图保存在 threeq/runs/）
+python threeq/ThreeQ_predictive_demo.py --dataset xor
+python threeq/ThreeQ_predictive_demo.py --dataset two_moon
+
+# 可视化
+python visualization/generate_vis.py --dataset linear --dims 2 4 1   # 生成 PCN 交互网页 pcn_vis.html
+python visualization/visualization.py --data_mode housing            # 3Q 训练趋势图，保存在 visualization/runs/
 ```
 
-各脚本的完整参数用 `python <脚本> --help` 查看。交互演示网页（`slides/*.html`、`code/PCN_0/PCN_INTEERACTIVE/3Q.html`）直接用浏览器打开即可。
+各脚本的完整参数用 `python <脚本> --help` 查看。`visualization/interactive/` 里的网页直接用浏览器打开即可。
 
 已经克隆但没带子模块的话，运行 `git submodule update --init`。
 

@@ -8,13 +8,22 @@ __pycache__/
 .claude/
 .vscode/
 
+# 运行脚本时生成的文件（数据缓存、新的输出图、检查点）
+/data/
+/best.ckpt
+pcn/runs/
+threeq/runs/
+visualization/runs/
+/pcn_vis.html
+/xor_w1_trajectories.png
+
 # 宋余杭的开发仓库 predictive_dendrite 在 GitHub 上是私有仓库，只保留在本地，不公开
 third_party/predictive_dendrite/
 
 # 版权不明的参考文献 PDF 和图片，只保留在本地
 paper/references/
-code/PCN_0/PCN_INTEERACTIVE/41593_2023_1514_Fig2_HTML.png.webp
+visualization/interactive/41593_2023_1514_Fig2_HTML.png.webp
 
 # 超过 10 MB 的旧版可视化产物，只保留在本地
-code/PCN_0/not_use/pcn_vis.html
-code/PCN_0/not_use/pcn_train.gif
+visualization/legacy/pcn_vis.html
+visualization/figures/pcn/pcn_train.gif

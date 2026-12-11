@@ -5,7 +5,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-sys.path.insert(0, str(Path(__file__).parent))
+# PCN 模型代码在仓库的 pcn/ 目录
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pcn"))
 from PCN import PCN, build_california_housing_datasets, build_linear_datasets
 
 

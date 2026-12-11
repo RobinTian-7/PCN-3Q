@@ -6,6 +6,10 @@ import os
 from pathlib import Path
 from torch.utils.data import TensorDataset, DataLoader
 from tqdm import tqdm
+import sys
+
+# ThreeQ 模型代码在仓库的 threeq/ 目录
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "threeq"))
 
 try:
     from ThreeQ_predictive_demo import (
@@ -18,7 +22,7 @@ except Exception:
     shared_build_california_housing_datasets = None
     shared_run_demo = None
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("MPLCONFIGDIR", str(_REPO_ROOT / "data" / "mplconfig"))
 
 
@@ -451,7 +455,7 @@ def build_california_housing_datasets(train_size: int, test_size: int, seed: int
         ) from e
 
     if data_home is None:
-        repo_root = Path(__file__).resolve().parents[2]
+        repo_root = Path(__file__).resolve().parents[1]
         data_home = str(repo_root / "data" / "sklearn")
 
     X, y = fetch_california_housing(data_home=data_home, return_X_y=True, as_frame=False)
@@ -1015,8 +1019,8 @@ if __name__ == "__main__":
     # 趋势图模式: 仅 energy 曲线 或 完整多子图
     parser.add_argument("--plot_mode", type=str, choices=["energy", "full"], default="energy")
     # 趋势图输出保存路径
-    parser.add_argument("--save_plot_path", type=str, default="PCN/PCN_0/threeq_predictive_trends.png")
+    parser.add_argument("--save_plot_path", type=str, default="visualization/runs/threeq_predictive_trends.png")
     # 全层权重对齐曲线图输出保存路径（所有层画在同一张图）
-    parser.add_argument("--save_weight_plot_path", type=str, default="PCN/PCN_0/threeq_weight_alignment_all_layers.png")
+    parser.add_argument("--save_weight_plot_path", type=str, default="visualization/runs/threeq_weight_alignment_all_layers.png")
     args = parser.parse_args()
     run_demo(args)
