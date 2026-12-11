@@ -650,7 +650,7 @@
           </label>
           <label>
             速度（步/秒）
-            <input id="speedInput" type="number" min="1" max="2000" value="80">
+            <input id="speedInput" type="number" min="1" max="2000" value="35">
           </label>
         </div>
         <div class="row three">
@@ -852,7 +852,11 @@
       forward: [[1.0], [0.5]],
       backward: [[0.5], [0.5]],
     });
-    const SPEED_PRESETS = Object.freeze({ slow: 25, medium: 80, fast: 250 });
+    const SPEED_PRESETS = Object.freeze({ slow: 15, medium: 35, fast: 120 });
+    // 每轮之间的停顿（毫秒）：速度越慢停得越久
+    function epochPauseMs() {
+      return Math.round(Math.min(1800, 30000 / Math.max(1, state.speed)));
+    }
     const LOOP_HOLD_MS = 3000;
     const PRESENTATION_PRESET = Object.freeze({
       dims: [1, 1, 1],
@@ -863,7 +867,7 @@
       vfCoeff: 0.5,
       inferenceIterations: 25,
       epochCount: 25,
-      speed: 80,
+      speed: 35,
       fixedInit: true,
       showWeights: true,
       refreshMode: "cold",
@@ -892,7 +896,7 @@
       vfCoeff: 0.5,
       inferenceIterations: 25,
       epochCount: 25,
-      speed: 80,
+      speed: 35,
       fixedInit: true,
       seed: 710,
       randMin: -0.5,
@@ -1445,6 +1449,7 @@
       autoRemaining: 0,
       energyHistory: [],
       drag: null,
+      holdUntil: 0,
       axisScale: null,
       netGeom: null,
       lastRunMode: "predict",
@@ -1798,8 +1803,8 @@
       });
     }
 
-    function createAction(label, fn) {
-      return { label, fn };
+    function createAction(label, fn, hold = null) {
+      return { label, fn, hold };
     }
 
     function preparePredictPhase(mode = "predict") {
@@ -1883,16 +1888,20 @@
 
     function enqueueWeightUpdates(queue, prefix, count, label) {
       for (let iteration = 0; iteration < count; iteration += 1) {
+        const isLastUpdate = iteration === count - 1;
         queue.push(
-          createAction(`${prefix}${label} ${iteration + 1}`, () => {
-            state.stage = "update";
-            const actionsPerEpoch = 2 * (state.inferenceIterations + 2) + 1;
-            const epochMs = (actionsPerEpoch / Math.max(1, state.speed)) * 1000;
-            state.weightFlashUntil = performance.now() + Math.min(450, epochMs * 0.3);
-            state.model.updateWs();
-            state.model.updateVs();
-            pushEnergySnapshot(label.toLowerCase());
-          })
+          createAction(
+            `${prefix}${label} ${iteration + 1}`,
+            () => {
+              state.stage = "update";
+              state.weightFlashUntil = performance.now() + Math.max(400, epochPauseMs());
+              state.model.updateWs();
+              state.model.updateVs();
+              pushEnergySnapshot(label.toLowerCase());
+            },
+            // 权重更新完：这一轮结束，停一下再进入下一轮
+            isLastUpdate ? () => epochPauseMs() : null
+          )
         );
       }
     }
@@ -1911,13 +1920,18 @@
         );
       }
       queue.push(
-        createAction(`${prefix}Predict record`, () => {
-          const lastLayer = state.dims.length - 1;
-          state.outputHistory.push({
-            epoch: state.outputHistory.length + 1,
-            value: Number(state.model.xs[lastLayer][0]),
-          });
-        })
+        createAction(
+          `${prefix}Predict record`,
+          () => {
+            const lastLayer = state.dims.length - 1;
+            state.outputHistory.push({
+              epoch: state.outputHistory.length + 1,
+              value: Number(state.model.xs[lastLayer][0]),
+            });
+          },
+          // 预测结束：停一下，看清这一轮的输出和目标差多少
+          () => epochPauseMs() * 0.6
+        )
       );
       enqueueWeightUpdates(queue, prefix, state.updateWsPredict, "Predict weight");
     }
@@ -1960,6 +1974,7 @@
     }
 
     function stopRun() {
+      state.holdUntil = 0;
       if (state.timer !== null) {
         if (state.timerKind === "raf") {
           window.cancelAnimationFrame(state.timer);
@@ -2017,6 +2032,17 @@
     }
 
     function processQueue(frameTime = performance.now()) {
+      if (state.holdUntil) {
+        if (frameTime < state.holdUntil) {
+          state.timerKind = "raf";
+          state.timer = window.requestAnimationFrame(processQueue);
+          return;
+        }
+        state.holdUntil = 0;
+        state.lastTickAt = frameTime;
+        state.actionBudget = 1;
+        renderAll();
+      }
       if (!state.queue.length) {
         if (state.runKind === "auto" && queueNextAutoEpoch()) {
           renderAll();
@@ -2045,12 +2071,9 @@
       }
       const elapsed = Math.max(0, frameTime - state.lastTickAt);
       state.lastTickAt = frameTime;
-      state.actionBudget += elapsed * Math.max(1, state.speed) / 1000;
-      if (state.actionBudget < 1) {
-        state.actionBudget = 1;
-      }
-
+      // 按"步/秒"真实计时：速度低于屏幕刷新率时，几帧才走一步（以前每帧至少走一步，速度设置会失效）
       const maxPerFrame = Math.max(1, Math.ceil(state.speed / 40));
+      state.actionBudget = Math.min(maxPerFrame + 1, state.actionBudget + (elapsed * Math.max(1, state.speed)) / 1000);
       let processed = 0;
       while (state.queue.length && state.actionBudget >= 1 && processed < maxPerFrame) {
         const action = state.queue.shift();
@@ -2061,6 +2084,11 @@
         action.fn();
         state.actionBudget -= 1;
         processed += 1;
+        const holdMs = action.hold ? action.hold() : 0;
+        if (holdMs > 0) {
+          state.holdUntil = frameTime + holdMs;
+          break;
+        }
       }
 
       renderAll();
@@ -2128,6 +2156,7 @@
       state.timerKind = null;
       state.lastTickAt = 0;
       state.actionBudget = 0;
+      state.holdUntil = 0;
       state.stageBeforePause = state.stage;
       state.stage = "paused";
       state.phase = "paused";
