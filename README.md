@@ -32,7 +32,7 @@ PCN-3Q/
 │   ├── visualization.py                 3Q 训练过程中能量与权重对齐的趋势图
 │   ├── generate_vis.py                  生成 PCN 交互可视化网页（依赖 generate_vis_support.py）
 │   ├── interactive/                     可直接用浏览器打开的网页
-│   │   ├── 3Q.html                          3Q 交互演示（最新版）
+│   │   ├── 3Q.html                          3Q 答辩演示：1-1-1 网络，打开即自动循环播放
 │   │   ├── 3Q_v0.html                       3Q 交互演示（早期版）及 3Q_interactive_PLAN.md 实现计划
 │   │   ├── PCN_training.html                PCN 训练过程可视化
 │   │   └── PCN_linear_vis.html              generate_vis.py 生成的 PCN 可视化
@@ -68,6 +68,20 @@ python visualization/visualization.py --data_mode housing            # 3Q 训练
 ```
 
 各脚本的完整参数用 `python <脚本> --help` 查看。`visualization/interactive/` 里的网页直接用浏览器打开即可。
+
+### 3Q 答辩演示页
+
+用浏览器打开 `visualization/interactive/3Q.html` 即可，不需要服务器。
+
+- **自动运行**：页面打开后自动开始训练。1-1-1 网络在 25 轮内把输出从 0.29 学到 2.00（目标 2），然后停 3 秒，再从头循环演示。
+- **固定初值**：w_f = (1, 0.5)，w_b = (0.5, 0.5)，每次演示的过程完全一样。
+- **参数**：w_lr 0.3，x_lr 0.9，每个阶段迭代 25 步。
+- **训练结果**：前向权重 w_f 学成 (1, 2)；反向权重 w_b 学成 (1, 0.5)，正好是前向权重的倒数。
+- **快捷键**：空格 播放/暂停，R 重来，1 / 2 / 3 慢 / 中 / 快，Esc 关闭高级设置。
+- **高级设置**：右上角按钮打开，可以改网络结构、学习率、目标值、初始化等，也能单步运行。
+- **地址参数**：
+  - `?autoplay=0` 打开后不自动播放；
+  - `?mode=presentation` 用于嵌入幻灯片，会隐藏按钮，收到 `threeq-presentation-play` 消息后才开始播放。
 
 已经克隆但没带子模块的话，运行 `git submodule update --init`。
 
