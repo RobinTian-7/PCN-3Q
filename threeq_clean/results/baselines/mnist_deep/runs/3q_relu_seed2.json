@@ -1,0 +1,29 @@
+{
+  "task": "mnist_deep",
+  "method": "3q_relu",
+  "label": "3Q ReLU",
+  "seed": 2,
+  "lr": 3.0,
+  "lr_source": "tuning.json",
+  "dims": [
+    784,
+    500,
+    256,
+    10
+  ],
+  "epochs": 12,
+  "batch_size": 20,
+  "lr_decay": 0.95,
+  "threads": 4,
+  "final_test_acc": 0.6054999828338623,
+  "final_train_acc": 0.6026800274848938,
+  "final_zero_ratio": 0.013776621781289577,
+  "final_dead_ratio": 0.0,
+  "final_act_var": 0.00010851348633877933,
+  "epochs_run": 12,
+  "diverged": false,
+  "time_s": 164.21,
+  "best_val_epoch": 6,
+  "best_val_acc": 0.6445000171661377,
+  "test_acc_at_best_val": 0.6596999764442444
+}

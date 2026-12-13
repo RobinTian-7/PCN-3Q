@@ -1,0 +1,25 @@
+{
+  "task": "xor",
+  "method": "pcn_tanh",
+  "label": "PCN tanh",
+  "seed": 3,
+  "lr": 0.3,
+  "lr_source": "tuning.json",
+  "dims": [
+    2,
+    16,
+    1
+  ],
+  "epochs": 300,
+  "batch_size": 4,
+  "lr_decay": 1.0,
+  "threads": 1,
+  "final_test_acc": 0.5,
+  "final_train_acc": 0.5,
+  "final_zero_ratio": 0.0,
+  "final_dead_ratio": 0.0,
+  "final_act_var": 0.17675556242465973,
+  "epochs_run": 300,
+  "diverged": false,
+  "time_s": 0.13
+}

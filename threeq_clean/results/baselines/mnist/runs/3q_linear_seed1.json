@@ -1,0 +1,28 @@
+{
+  "task": "mnist",
+  "method": "3q_linear",
+  "label": "3Q linear",
+  "seed": 1,
+  "lr": 3.0,
+  "lr_source": "tuning.json",
+  "dims": [
+    784,
+    500,
+    10
+  ],
+  "epochs": 15,
+  "batch_size": 20,
+  "lr_decay": 0.95,
+  "threads": 4,
+  "final_test_acc": 0.8173999786376953,
+  "final_train_acc": 0.8157200217247009,
+  "final_zero_ratio": 0.0,
+  "final_dead_ratio": 0.0,
+  "final_act_var": 0.00023941144172567874,
+  "epochs_run": 15,
+  "diverged": false,
+  "time_s": 87.7,
+  "best_val_epoch": 3,
+  "best_val_acc": 0.8302000164985657,
+  "test_acc_at_best_val": 0.8396999835968018
+}

@@ -1,0 +1,26 @@
+{
+  "task": "deep_moons",
+  "method": "pcn_relu",
+  "label": "PCN ReLU",
+  "seed": 2,
+  "lr": 0.1,
+  "lr_source": "tuning.json",
+  "dims": [
+    2,
+    16,
+    8,
+    2
+  ],
+  "epochs": 60,
+  "batch_size": 16,
+  "lr_decay": 1.0,
+  "threads": 1,
+  "final_test_acc": 0.8500000238418579,
+  "final_train_acc": 0.8899999856948853,
+  "final_zero_ratio": 0.48781248927116394,
+  "final_dead_ratio": 0.0,
+  "final_act_var": 0.045611582696437836,
+  "epochs_run": 60,
+  "diverged": false,
+  "time_s": 0.62
+}

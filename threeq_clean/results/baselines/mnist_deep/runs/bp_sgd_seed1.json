@@ -1,0 +1,29 @@
+{
+  "task": "mnist_deep",
+  "method": "bp_sgd",
+  "label": "BP (SGD, MSE)",
+  "seed": 1,
+  "lr": 0.1,
+  "lr_source": "tuning.json",
+  "dims": [
+    784,
+    500,
+    256,
+    10
+  ],
+  "epochs": 12,
+  "batch_size": 20,
+  "lr_decay": 0.95,
+  "threads": 4,
+  "final_test_acc": 0.9803000092506409,
+  "final_train_acc": 0.995959997177124,
+  "final_zero_ratio": 0.8374286890029907,
+  "final_dead_ratio": 0.0,
+  "final_act_var": 0.017394945491105318,
+  "epochs_run": 12,
+  "diverged": false,
+  "time_s": 29.38,
+  "best_val_epoch": 12,
+  "best_val_acc": 0.9825000166893005,
+  "test_acc_at_best_val": 0.9803000092506409
+}

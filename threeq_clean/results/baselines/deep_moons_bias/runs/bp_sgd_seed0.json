@@ -1,0 +1,26 @@
+{
+  "task": "deep_moons_bias",
+  "method": "bp_sgd",
+  "label": "BP (SGD, MSE)",
+  "seed": 0,
+  "lr": 0.1,
+  "lr_source": "tuning.json",
+  "dims": [
+    2,
+    16,
+    8,
+    2
+  ],
+  "epochs": 60,
+  "batch_size": 16,
+  "lr_decay": 1.0,
+  "threads": 1,
+  "final_test_acc": 1.0,
+  "final_train_acc": 0.996666669845581,
+  "final_zero_ratio": 0.6262499988079071,
+  "final_dead_ratio": 0.125,
+  "final_act_var": 0.06356304697692394,
+  "epochs_run": 60,
+  "diverged": false,
+  "time_s": 0.15
+}

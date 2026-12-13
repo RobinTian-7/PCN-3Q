@@ -1,0 +1,26 @@
+{
+  "task": "deep_moons_bias",
+  "method": "3q_linear",
+  "label": "3Q linear",
+  "seed": 1,
+  "lr": 3.0,
+  "lr_source": "tuning.json",
+  "dims": [
+    2,
+    16,
+    8,
+    2
+  ],
+  "epochs": 60,
+  "batch_size": 16,
+  "lr_decay": 1.0,
+  "threads": 1,
+  "final_test_acc": 0.8799999952316284,
+  "final_train_acc": 0.8833333253860474,
+  "final_zero_ratio": 0.0,
+  "final_dead_ratio": 0.0,
+  "final_act_var": 0.019367793574929237,
+  "epochs_run": 60,
+  "diverged": false,
+  "time_s": 0.87
+}

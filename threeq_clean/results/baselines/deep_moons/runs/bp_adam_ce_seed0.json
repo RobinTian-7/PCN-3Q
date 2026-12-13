@@ -1,0 +1,26 @@
+{
+  "task": "deep_moons",
+  "method": "bp_adam_ce",
+  "label": "BP (Adam, CE, bias) [reference]",
+  "seed": 0,
+  "lr": 0.09,
+  "lr_source": "tuning.json",
+  "dims": [
+    2,
+    16,
+    8,
+    2
+  ],
+  "epochs": 60,
+  "batch_size": 16,
+  "lr_decay": 1.0,
+  "threads": 1,
+  "final_test_acc": 0.9700000286102295,
+  "final_train_acc": 0.9866666793823242,
+  "final_zero_ratio": 0.7759374976158142,
+  "final_dead_ratio": 0.46875,
+  "final_act_var": 1.8036789894104004,
+  "epochs_run": 60,
+  "diverged": false,
+  "time_s": 0.15
+}

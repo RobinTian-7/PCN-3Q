@@ -1,0 +1,26 @@
+{
+  "task": "deep_moons_bias",
+  "method": "3q_relu",
+  "label": "3Q ReLU",
+  "seed": 0,
+  "lr": 0.3,
+  "lr_source": "tuning.json",
+  "dims": [
+    2,
+    16,
+    8,
+    2
+  ],
+  "epochs": 60,
+  "batch_size": 16,
+  "lr_decay": 1.0,
+  "threads": 1,
+  "final_test_acc": 0.7400000095367432,
+  "final_train_acc": 0.7633333206176758,
+  "final_zero_ratio": 0.3568749874830246,
+  "final_dead_ratio": 0.125,
+  "final_act_var": 0.0029200374847278,
+  "epochs_run": 60,
+  "diverged": false,
+  "time_s": 1.03
+}

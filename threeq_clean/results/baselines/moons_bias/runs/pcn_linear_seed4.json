@@ -1,0 +1,25 @@
+{
+  "task": "moons_bias",
+  "method": "pcn_linear",
+  "label": "PCN linear",
+  "seed": 4,
+  "lr": 0.01,
+  "lr_source": "tuning.json",
+  "dims": [
+    2,
+    32,
+    2
+  ],
+  "epochs": 60,
+  "batch_size": 16,
+  "lr_decay": 1.0,
+  "threads": 1,
+  "final_test_acc": 0.8899999856948853,
+  "final_train_acc": 0.8600000143051147,
+  "final_zero_ratio": 0.0,
+  "final_dead_ratio": 0.0,
+  "final_act_var": 0.16033636033535004,
+  "epochs_run": 60,
+  "diverged": false,
+  "time_s": 0.37
+}
