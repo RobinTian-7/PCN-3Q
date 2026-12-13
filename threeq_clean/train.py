@@ -73,7 +73,9 @@ def evaluate_dataset(
         energy_weighted += model.energy(refresh_predictions=False) * bs
         if collect_diagnostics:
             for l in range(model.num_layers):
-                hidden_chunks[l].append(model.xs[l].detach().cpu())
+                # .clone(): on CPU, .cpu() returns the same storage, and the next
+                # batch's reset_state() zeroes it in place.
+                hidden_chunks[l].append(model.xs[l].detach().cpu().clone())
 
     preds = torch.cat(preds_all, dim=0)
     y_cpu = y.detach().cpu()
