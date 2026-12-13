@@ -1,0 +1,7 @@
+Adjusted defaults for mnist: batch_size=20, num_inference_iterations=20, ws_lr=0.00025
+Using device: cpu | dims=[784, 500, 10] | update_u_with=increment
+Training labels shuffled (sanity check)
+Epoch 00 | train acc (online) nan | val acc 0.0375 | test acc 0.0397 | 2s
+Epoch 01 | train acc (online) 0.1022 | val acc 0.0683 | test acc 0.0709 | 52s
+Epoch 02 | train acc (online) 0.1058 | val acc 0.0794 | test acc 0.0848 | 101s
+Saved threeq/results/mnist_compare/mnist/sanity_shuffled_labels_as_is/seed0/history.csv and threeq/results/mnist_compare/mnist/sanity_shuffled_labels_as_is/seed0/summary.json

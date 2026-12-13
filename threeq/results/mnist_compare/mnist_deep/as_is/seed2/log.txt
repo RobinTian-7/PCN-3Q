@@ -1,0 +1,16 @@
+Adjusted defaults for mnist: batch_size=20, num_inference_iterations=20, ws_lr=0.00025
+Using device: cpu | dims=[784, 500, 256, 10] | update_u_with=increment
+Epoch 00 | train acc (online) nan | val acc 0.1019 | test acc 0.1000 | 2s
+Epoch 01 | train acc (online) 0.1148 | val acc 0.1338 | test acc 0.1132 | 52s
+Epoch 02 | train acc (online) 0.1200 | val acc 0.1253 | test acc 0.1109 | 104s
+Epoch 03 | train acc (online) 0.1172 | val acc 0.1236 | test acc 0.1062 | 163s
+Epoch 04 | train acc (online) 0.1167 | val acc 0.1227 | test acc 0.1079 | 224s
+Epoch 05 | train acc (online) 0.1143 | val acc 0.1224 | test acc 0.1075 | 288s
+Epoch 06 | train acc (online) 0.1130 | val acc 0.1214 | test acc 0.1067 | 351s
+Epoch 07 | train acc (online) 0.1120 | val acc 0.1202 | test acc 0.1058 | 415s
+Epoch 08 | train acc (online) 0.1113 | val acc 0.1194 | test acc 0.1057 | 479s
+Epoch 09 | train acc (online) 0.1107 | val acc 0.1204 | test acc 0.1049 | 543s
+Epoch 10 | train acc (online) 0.1104 | val acc 0.1204 | test acc 0.1040 | 607s
+Epoch 11 | train acc (online) 0.1098 | val acc 0.1200 | test acc 0.1040 | 667s
+Epoch 12 | train acc (online) 0.1094 | val acc 0.1199 | test acc 0.1043 | 730s
+Saved threeq/results/mnist_compare/mnist_deep/as_is/seed2/history.csv and threeq/results/mnist_compare/mnist_deep/as_is/seed2/summary.json

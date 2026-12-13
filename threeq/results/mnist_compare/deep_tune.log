@@ -1,0 +1,6 @@
+4 runs, 4 to do, 1 workers x 2 threads
+[ok] threeq/results/mnist_compare/mnist_deep/tune_as_is_ws_lr2.5e-05/seed0
+[ok] threeq/results/mnist_compare/mnist_deep/tune_as_is_ws_lr7.5e-05/seed0
+[ok] threeq/results/mnist_compare/mnist_deep/tune_as_is_ws_lr0.00075/seed0
+[ok] threeq/results/mnist_compare/mnist_deep/tune_as_is_ws_lr0.0025/seed0
+done: 4/4 ok

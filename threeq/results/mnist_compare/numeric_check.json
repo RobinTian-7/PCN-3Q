@@ -1,0 +1,521 @@
+{
+  "steps": 5,
+  "archs": {
+    "784-500-10": {
+      "rows": [
+        {
+          "config": "as-is (no parity switch)",
+          "dW_vs_pdm": 0.0067071843612867554,
+          "dOut_vs_pdm": 0.4918676316051415,
+          "argmax_agree_vs_pdm": 0.835,
+          "dW_vs_clean": 0.0067071843612867554,
+          "dWb0_vs_clean": 0.003963143350955205,
+          "dOut_vs_clean": 0.4918676316051415,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "+ schedule",
+          "dW_vs_pdm": 0.0067071843612867554,
+          "dOut_vs_pdm": 0.49080010901608945,
+          "argmax_agree_vs_pdm": 0.84,
+          "dW_vs_clean": 0.0067071843612867554,
+          "dWb0_vs_clean": 0.003962691832025307,
+          "dOut_vs_clean": 0.49080010901608945,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "+ no_eb_gate",
+          "dW_vs_pdm": 0.0067071843612867554,
+          "dOut_vs_pdm": 0.4954670595586218,
+          "argmax_agree_vs_pdm": 0.835,
+          "dW_vs_clean": 0.0067071843612867554,
+          "dWb0_vs_clean": 0.003967862464522236,
+          "dOut_vs_clean": 0.4954670595586218,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "+ sequential",
+          "dW_vs_pdm": 0.0067071843612867554,
+          "dOut_vs_pdm": 0.49665140754196524,
+          "argmax_agree_vs_pdm": 0.835,
+          "dW_vs_clean": 0.0067071843612867554,
+          "dWb0_vs_clean": 0.0033845448215353378,
+          "dOut_vs_clean": 0.49665140754196524,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "+ reset",
+          "dW_vs_pdm": 0.0067071843612867554,
+          "dOut_vs_pdm": 0.49665139756205023,
+          "argmax_agree_vs_pdm": 0.835,
+          "dW_vs_clean": 0.0067071843612867554,
+          "dWb0_vs_clean": 0.003384544310731964,
+          "dOut_vs_clean": 0.49665139756205023,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "+ refresh",
+          "dW_vs_pdm": 0.0067071843612867554,
+          "dOut_vs_pdm": 0.4965957026321245,
+          "argmax_agree_vs_pdm": 0.835,
+          "dW_vs_clean": 0.0067071843612867554,
+          "dWb0_vs_clean": 0.00396786170321807,
+          "dOut_vs_clean": 0.4965957026321245,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "+ no_post_gate",
+          "dW_vs_pdm": 0.001212458256930081,
+          "dOut_vs_pdm": 0.5882770584536721,
+          "argmax_agree_vs_pdm": 0.945,
+          "dW_vs_clean": 0.001212458256930081,
+          "dWb0_vs_clean": 0.003987272257853523,
+          "dOut_vs_clean": 0.5882770584536721,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "+ output_relu",
+          "dW_vs_pdm": 0.001212458256930081,
+          "dOut_vs_pdm": 0.0003347246018985395,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 0.001212458256930081,
+          "dWb0_vs_clean": 0.003987272257853523,
+          "dOut_vs_clean": 0.0003347246018985395,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "+ lr_ff_fb",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 1.1102230246251565e-16,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 1.3877787807814457e-17,
+          "dOut_vs_clean": 1.1102230246251565e-16,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "+ no_wb0",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 1.1102230246251565e-16,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 0.0010301709217523866,
+          "dOut_vs_clean": 1.1102230246251565e-16,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "all but schedule",
+          "dW_vs_pdm": 5.01774288785839e-10,
+          "dOut_vs_pdm": 0.0009764841394768187,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 5.01774288785839e-10,
+          "dWb0_vs_clean": 0.0010301709217523866,
+          "dOut_vs_clean": 0.0009764841394767076,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "all but no_eb_gate",
+          "dW_vs_pdm": 6.947856346283324e-05,
+          "dOut_vs_pdm": 0.006793988031316506,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 6.947856346283324e-05,
+          "dWb0_vs_clean": 0.0010301709217523866,
+          "dOut_vs_clean": 0.006793988031316506,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "all but sequential",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 0.0013680284481037974,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 0.0010301709217523866,
+          "dOut_vs_clean": 0.001368028448103742,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "all but reset",
+          "dW_vs_pdm": 5.453452550652216e-10,
+          "dOut_vs_pdm": 1.1319347459348705e-08,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 5.453452550652216e-10,
+          "dWb0_vs_clean": 0.0010301709217523866,
+          "dOut_vs_clean": 1.1319347348326403e-08,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "all but refresh",
+          "dW_vs_pdm": 0.00010101070728606165,
+          "dOut_vs_pdm": 0.0012950710758966588,
+          "argmax_agree_vs_pdm": 0.99,
+          "dW_vs_clean": 0.00010101070728606165,
+          "dWb0_vs_clean": 0.0010301709217523866,
+          "dOut_vs_clean": 0.0012950710758966588,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "all but no_post_gate",
+          "dW_vs_pdm": 0.0067071843612867554,
+          "dOut_vs_pdm": 0.1753574444446367,
+          "argmax_agree_vs_pdm": 0.85,
+          "dW_vs_clean": 0.0067071843612867554,
+          "dWb0_vs_clean": 0.0010301709217523866,
+          "dOut_vs_clean": 0.1753574444446367,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "all but output_relu",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 0.5882873864094813,
+          "argmax_agree_vs_pdm": 0.945,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 0.0010301709217523866,
+          "dOut_vs_clean": 0.5882873864094813,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "all but lr_ff_fb",
+          "dW_vs_pdm": 0.001212458256930081,
+          "dOut_vs_pdm": 0.0003347246018985395,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 0.001212458256930081,
+          "dWb0_vs_clean": 0.0010301709217523866,
+          "dOut_vs_clean": 0.0003347246018985395,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "all but no_wb0",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 1.1102230246251565e-16,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 1.3877787807814457e-17,
+          "dOut_vs_clean": 1.1102230246251565e-16,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "all, but batch-sum with lr_ff/20, lr_fb/20",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 1.1102230246251565e-16,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 0.0010301709217523866,
+          "dOut_vs_clean": 1.1102230246251565e-16,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "all but sequential vs clean(sync)",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 0.0013680284481037974,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 0.0010301709217523866,
+          "dOut_vs_clean": 1.1102230246251565e-16,
+          "clean_vs_pdm": 0.001368028448103742,
+          "min_movement": 0.00030334423087774454
+        },
+        {
+          "config": "gating on (PDM gating), output ungated",
+          "dW_vs_pdm": 0.0016809689923714122,
+          "dOut_vs_pdm": 0.01779316020250854,
+          "argmax_agree_vs_pdm": 0.94,
+          "dW_vs_clean": 0.0016809689923714122,
+          "dWb0_vs_clean": 0.0010239468473111774,
+          "dOut_vs_clean": 0.01779316020250854,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.0003031210704799725
+        },
+        {
+          "config": "gating on + gate_output_post",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 5.551115123125783e-17,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 0.0010239468473111774,
+          "dOut_vs_clean": 5.551115123125783e-17,
+          "clean_vs_pdm": 1.1102230246251565e-16,
+          "min_movement": 0.0003031210704799725
+        }
+      ],
+      "wb0_demo_vs_clean": 1.3877787807814457e-17
+    },
+    "784-500-256-10": {
+      "rows": [
+        {
+          "config": "as-is (no parity switch)",
+          "dW_vs_pdm": 0.006730098951970222,
+          "dOut_vs_pdm": 0.22090445326080452,
+          "argmax_agree_vs_pdm": 0.785,
+          "dW_vs_clean": 0.006730098951970222,
+          "dWb0_vs_clean": 0.0035874707672425288,
+          "dOut_vs_clean": 0.22090445326080452,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "+ schedule",
+          "dW_vs_pdm": 0.006730098951970222,
+          "dOut_vs_pdm": 0.21933150073942545,
+          "argmax_agree_vs_pdm": 0.79,
+          "dW_vs_clean": 0.006730098951970222,
+          "dWb0_vs_clean": 0.0035867031772994773,
+          "dOut_vs_clean": 0.21933150073942545,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "+ no_eb_gate",
+          "dW_vs_pdm": 0.006730098951970222,
+          "dOut_vs_pdm": 0.22400334388660073,
+          "argmax_agree_vs_pdm": 0.78,
+          "dW_vs_clean": 0.006730098951970222,
+          "dWb0_vs_clean": 0.0036203353407638778,
+          "dOut_vs_clean": 0.22400334388660073,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "+ sequential",
+          "dW_vs_pdm": 0.006730098951970222,
+          "dOut_vs_pdm": 0.22619203045548314,
+          "argmax_agree_vs_pdm": 0.775,
+          "dW_vs_clean": 0.006730098951970222,
+          "dWb0_vs_clean": 0.0032292633696857607,
+          "dOut_vs_clean": 0.22619203045548314,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "+ reset",
+          "dW_vs_pdm": 0.006730098951970222,
+          "dOut_vs_pdm": 0.22619180366665242,
+          "argmax_agree_vs_pdm": 0.775,
+          "dW_vs_clean": 0.006730098951970222,
+          "dWb0_vs_clean": 0.0032292617600751562,
+          "dOut_vs_clean": 0.22619180366665242,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "+ refresh",
+          "dW_vs_pdm": 0.006730098951970222,
+          "dOut_vs_pdm": 0.22622165853914886,
+          "argmax_agree_vs_pdm": 0.775,
+          "dW_vs_clean": 0.006730098951970222,
+          "dWb0_vs_clean": 0.0036203291739923676,
+          "dOut_vs_clean": 0.22622165853914886,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "+ no_post_gate",
+          "dW_vs_pdm": 0.0007122161024262774,
+          "dOut_vs_pdm": 0.2606271359554421,
+          "argmax_agree_vs_pdm": 0.885,
+          "dW_vs_clean": 0.0007122161024262774,
+          "dWb0_vs_clean": 0.0036588654400431103,
+          "dOut_vs_clean": 0.2606271359554421,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "+ output_relu",
+          "dW_vs_pdm": 0.0007122161024262774,
+          "dOut_vs_pdm": 0.000541188318120181,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 0.0007122161024262774,
+          "dWb0_vs_clean": 0.0036588654400431103,
+          "dOut_vs_clean": 0.000541188318120181,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "+ lr_ff_fb",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 5.551115123125783e-17,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 1.3877787807814457e-17,
+          "dOut_vs_clean": 5.551115123125783e-17,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "+ no_wb0",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 5.551115123125783e-17,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 0.000945722534759455,
+          "dOut_vs_clean": 5.551115123125783e-17,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "all but schedule",
+          "dW_vs_pdm": 3.6534295673809614e-08,
+          "dOut_vs_pdm": 0.0005460786255468142,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 3.653429567207489e-08,
+          "dWb0_vs_clean": 0.000945722534759455,
+          "dOut_vs_clean": 0.0005460786255468142,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "all but no_eb_gate",
+          "dW_vs_pdm": 0.0001287062826985791,
+          "dOut_vs_pdm": 0.006218839226617312,
+          "argmax_agree_vs_pdm": 0.975,
+          "dW_vs_clean": 0.0001287062826985791,
+          "dWb0_vs_clean": 0.000945722534759455,
+          "dOut_vs_clean": 0.006218839226617312,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "all but sequential",
+          "dW_vs_pdm": 1.1876655250410428e-07,
+          "dOut_vs_pdm": 0.0014710849122636926,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.1876655250583901e-07,
+          "dWb0_vs_clean": 0.000945722534759455,
+          "dOut_vs_clean": 0.0014710849122636926,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "all but reset",
+          "dW_vs_pdm": 4.197035604735361e-08,
+          "dOut_vs_pdm": 3.60065933461412e-07,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 4.197035604735361e-08,
+          "dWb0_vs_clean": 0.000945722534759455,
+          "dOut_vs_clean": 3.6006593346488147e-07,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "all but refresh",
+          "dW_vs_pdm": 5.465889803672741e-05,
+          "dOut_vs_pdm": 0.00016121122223586304,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 5.465889803672741e-05,
+          "dWb0_vs_clean": 0.000945722534759455,
+          "dOut_vs_clean": 0.00016121122223586304,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "all but no_post_gate",
+          "dW_vs_pdm": 0.006730098951970222,
+          "dOut_vs_pdm": 0.06088673491407974,
+          "argmax_agree_vs_pdm": 0.795,
+          "dW_vs_clean": 0.006730098951970222,
+          "dWb0_vs_clean": 0.000945722534759455,
+          "dOut_vs_clean": 0.06088673491407974,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "all but output_relu",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 0.2604699959305609,
+          "argmax_agree_vs_pdm": 0.885,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 0.000945722534759455,
+          "dOut_vs_clean": 0.2604699959305609,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "all but lr_ff_fb",
+          "dW_vs_pdm": 0.0007122161024262774,
+          "dOut_vs_pdm": 0.000541188318120181,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 0.0007122161024262774,
+          "dWb0_vs_clean": 0.000945722534759455,
+          "dOut_vs_clean": 0.000541188318120181,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "all but no_wb0",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 5.551115123125783e-17,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 1.3877787807814457e-17,
+          "dOut_vs_clean": 5.551115123125783e-17,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "all, but batch-sum with lr_ff/20, lr_fb/20",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 5.551115123125783e-17,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 0.000945722534759455,
+          "dOut_vs_clean": 5.551115123125783e-17,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "all but sequential vs clean(sync)",
+          "dW_vs_pdm": 1.1876655250410428e-07,
+          "dOut_vs_pdm": 0.0014710849122636926,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 0.0009457185736853196,
+          "dOut_vs_clean": 5.551115123125783e-17,
+          "clean_vs_pdm": 0.0014710849122636926,
+          "min_movement": 0.00015139363536452455
+        },
+        {
+          "config": "gating on (PDM gating), output ungated",
+          "dW_vs_pdm": 0.00023255870785582333,
+          "dOut_vs_pdm": 0.0008202545718429179,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 0.00023255870785582333,
+          "dWb0_vs_clean": 0.0009357950258001291,
+          "dOut_vs_clean": 0.0008202545718429075,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00013657289561185004
+        },
+        {
+          "config": "gating on + gate_output_post",
+          "dW_vs_pdm": 1.3877787807814457e-17,
+          "dOut_vs_pdm": 4.163336342344337e-17,
+          "argmax_agree_vs_pdm": 1.0,
+          "dW_vs_clean": 1.3877787807814457e-17,
+          "dWb0_vs_clean": 0.0009357950258001291,
+          "dOut_vs_clean": 4.163336342344337e-17,
+          "clean_vs_pdm": 5.551115123125783e-17,
+          "min_movement": 0.00013657289561185004
+        }
+      ],
+      "wb0_demo_vs_clean": 1.3877787807814457e-17
+    }
+  }
+}
