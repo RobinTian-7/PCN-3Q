@@ -1,0 +1,32 @@
+{
+  "method": "vicreg",
+  "seed": 1,
+  "tag": "mnist-deep",
+  "hp": {
+    "lam_var": 1.0,
+    "lam_cov": 0.1,
+    "target_std": 0.25,
+    "reg_lr": 0.001,
+    "reg_decay": true,
+    "augment": "mask",
+    "aug_strength": 0.25,
+    "ema_decay": 0.99,
+    "predictor_lr": 0.05,
+    "w_pred": 1.0,
+    "sig_std": 0.25,
+    "sig_center": true,
+    "sig_reg_lr": 0.003
+  },
+  "final_val": 0.8238999843597412,
+  "best_val": 0.8263999819755554,
+  "best_val_epoch": 9,
+  "sec": 194.0,
+  "csv": "threeq_clean/results/jepa_v2/mnist-deep/mnist-deep_vicreg_s1.csv",
+  "final_test": 0.8303999900817871,
+  "test_at_best_val": 0.8324000239372253,
+  "train_acc": 0.8250399827957153,
+  "dead": 0.0,
+  "zero": 0.19235315173864365,
+  "var": 0.046460727229714394,
+  "angle": 83.93700067260875
+}
