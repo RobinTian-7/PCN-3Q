@@ -1,0 +1,64 @@
+{
+  "experiment": "exp2_mnist_784_500_10",
+  "device": "cuda",
+  "epochs": 15,
+  "val_selection_note": "Hyperparameters were selected solely on 5-epoch validation accuracy (10k val split, seed=0): Baseline val_ep5=79.93%, Scheme A (t=0.25, lc=0.1, rlr=0.003) val_ep5=84.98%, Scheme B (s=0.03, eps=0.1) val_ep5=81.51%.",
+  "results": {
+    "Standard Single-Phase 3Q": {
+      "final_train_acc": 0.8237400054931641,
+      "final_val_acc": 0.8195000290870667,
+      "final_test_acc": 0.8294000029563904,
+      "peak_val_acc": 0.8195000290870667,
+      "peak_val_epoch": 15,
+      "peak_test_acc": 0.8302000164985657,
+      "peak_test_epoch": 14,
+      "test_acc_at_best_val": 0.8294000029563904,
+      "initial_var": 0.0075341882184147835,
+      "final_var": 0.0003969765966758132,
+      "final_dead_ratio": 0.0,
+      "final_zero_ratio": 0.0848006010055542,
+      "final_energy": 0.06846229077082826,
+      "elapsed_sec": 247.82
+    },
+    "+VICReg (Var+Cov, Scheme A)": {
+      "final_train_acc": 0.8327199816703796,
+      "final_val_acc": 0.8278999924659729,
+      "final_test_acc": 0.8361999988555908,
+      "peak_val_acc": 0.8497999906539917,
+      "peak_val_epoch": 5,
+      "peak_test_acc": 0.8592000007629395,
+      "peak_test_epoch": 3,
+      "test_acc_at_best_val": 0.8565999865531921,
+      "initial_var": 0.0075341882184147835,
+      "final_var": 0.06755591928958893,
+      "final_dead_ratio": 0.0,
+      "final_zero_ratio": 0.19033199548721313,
+      "final_energy": 0.1285110474217683,
+      "elapsed_sec": 307.02
+    },
+    "+Single-Phase Lateral (Scheme B)": {
+      "final_train_acc": 0.8371800184249878,
+      "final_val_acc": 0.8299999833106995,
+      "final_test_acc": 0.8411999940872192,
+      "peak_val_acc": 0.8320000171661377,
+      "peak_val_epoch": 14,
+      "peak_test_acc": 0.8427000045776367,
+      "peak_test_epoch": 14,
+      "test_acc_at_best_val": 0.8427000045776367,
+      "initial_var": 0.015415654517710209,
+      "final_var": 0.001461948617361486,
+      "final_dead_ratio": 0.0,
+      "final_zero_ratio": 0.13663260638713837,
+      "final_energy": 0.059688610521843655,
+      "elapsed_sec": 395.92
+    }
+  },
+  "artifacts": {
+    "figure_png": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\jepa_mnist_comparison.png",
+    "csv": {
+      "exp2_mnist_standard": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\exp2_mnist_standard.csv",
+      "exp2_mnist_vicreg": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\exp2_mnist_vicreg.csv",
+      "exp2_mnist_lateral": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\exp2_mnist_lateral.csv"
+    }
+  }
+}

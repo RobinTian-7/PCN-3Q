@@ -1,0 +1,106 @@
+{
+  "experiment": "exp1_deep_two_moons_rescue",
+  "config": {
+    "dims": [
+      2,
+      16,
+      8,
+      2
+    ],
+    "lr_ff": 0.05,
+    "lr_fb": 0.05,
+    "update_u_with": "mean",
+    "update_scheme": "sequential",
+    "num_inference_steps": 25,
+    "activation": "relu",
+    "output_activation": "identity",
+    "use_gating": false,
+    "weight_init": "xavier_uniform",
+    "init_scale": 0.35,
+    "seed": 42,
+    "epochs": 60,
+    "batch_size": 16
+  },
+  "results": {
+    "Baseline (no reg)": {
+      "final_train_acc": 0.5066666603088379,
+      "final_test_acc": 0.5099999904632568,
+      "peak_test_acc": 0.5299999713897705,
+      "final_clamped_energy": 1.499999944766367,
+      "final_hidden_energy": 4.805133255188829e-15,
+      "final_dead_neuron_ratio": 1.0,
+      "final_zero_activation_ratio": 1.0,
+      "final_activation_variance": 2.034768559108958e-19,
+      "h1_dead_ratio": 1.0,
+      "h2_dead_ratio": 1.0,
+      "h1_var": 3.9883428302796866e-19,
+      "h2_var": 8.119428793822925e-21
+    },
+    "+Cov only (Barlow-like)": {
+      "final_train_acc": 0.503333330154419,
+      "final_test_acc": 0.5099999904632568,
+      "peak_test_acc": 0.5299999713897705,
+      "final_clamped_energy": 1.499999944766367,
+      "final_hidden_energy": 4.804902473932053e-15,
+      "final_dead_neuron_ratio": 1.0,
+      "final_zero_activation_ratio": 1.0,
+      "final_activation_variance": 2.032550026778761e-19,
+      "h1_dead_ratio": 1.0,
+      "h2_dead_ratio": 1.0,
+      "h1_var": 3.984075095306796e-19,
+      "h2_var": 8.102495825072597e-21
+    },
+    "+Var only (floor)": {
+      "final_train_acc": 0.8166666626930237,
+      "final_test_acc": 0.9200000166893005,
+      "peak_test_acc": 0.9200000166893005,
+      "final_clamped_energy": 0.48794881778148314,
+      "final_hidden_energy": 0.13033477815178535,
+      "final_dead_neuron_ratio": 0.0,
+      "final_zero_activation_ratio": 0.49520833790302277,
+      "final_activation_variance": 0.060013895854353905,
+      "h1_dead_ratio": 0.0,
+      "h2_dead_ratio": 0.0,
+      "h1_var": 0.054212119430303574,
+      "h2_var": 0.06581567227840424
+    },
+    "+VICReg (Var+Cov)": {
+      "final_train_acc": 0.8199999928474426,
+      "final_test_acc": 0.9200000166893005,
+      "peak_test_acc": 0.9300000071525574,
+      "final_clamped_energy": 0.18695520455017686,
+      "final_hidden_energy": 0.12704811333989105,
+      "final_dead_neuron_ratio": 0.0,
+      "final_zero_activation_ratio": 0.4053124934434891,
+      "final_activation_variance": 0.05345725268125534,
+      "h1_dead_ratio": 0.0,
+      "h2_dead_ratio": 0.0,
+      "h1_var": 0.04789825901389122,
+      "h2_var": 0.05901624634861946
+    },
+    "+Single-Phase Lateral": {
+      "final_train_acc": 0.5,
+      "final_test_acc": 0.5099999904632568,
+      "peak_test_acc": 0.7300000190734863,
+      "final_clamped_energy": 1.4995236157413017,
+      "final_hidden_energy": 8.454280006731096e-08,
+      "final_dead_neuron_ratio": 0.65625,
+      "final_zero_activation_ratio": 0.9463541805744171,
+      "final_activation_variance": 9.34143873365656e-10,
+      "h1_dead_ratio": 0.3125,
+      "h2_dead_ratio": 1.0,
+      "h1_var": 1.868287746731312e-09,
+      "h2_var": 0.0
+    }
+  },
+  "artifacts": {
+    "figure_png": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\jepa_deep_collapse_rescue.png",
+    "csv": {
+      "exp1_baseline": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\exp1_baseline.csv",
+      "exp1_cov_only": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\exp1_cov_only.csv",
+      "exp1_var_only": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\exp1_var_only.csv",
+      "exp1_vicreg": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\exp1_vicreg.csv",
+      "exp1_lateral": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\exp1_lateral.csv"
+    }
+  }
+}

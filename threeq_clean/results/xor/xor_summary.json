@@ -1,0 +1,49 @@
+{
+  "experiment": "xor",
+  "config": {
+    "dims": [
+      2,
+      16,
+      1
+    ],
+    "epochs": 300,
+    "lr_ff": 0.15,
+    "lr_fb": 0.15,
+    "x_lr": 0.6,
+    "num_inference_steps": 30,
+    "update_u_with": "mean",
+    "use_gating": true,
+    "centered_inputs": true,
+    "batch_size": 4,
+    "seed": 42,
+    "device": "cpu"
+  },
+  "metrics": {
+    "final_accuracy": 1.0,
+    "final_mse": 0.00311607145704329,
+    "initial_clamped_energy": 1.791084997355938,
+    "final_clamped_energy": 0.5415086154825985,
+    "final_free_energy": 0.5403424799442291,
+    "dead_neuron_ratio": 0.3125,
+    "zero_activation_ratio": 0.625,
+    "activation_variance": 0.007771143224090338,
+    "wf_wb_identity_err": 1.3016120791435242,
+    "wf_wb_angle_deg": 48.38726793901954,
+    "predictions": [
+      0.00022,
+      0.88912,
+      0.98693,
+      0.0
+    ],
+    "targets": [
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ]
+  },
+  "artifacts": {
+    "history_csv": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\xor\\xor_history.csv",
+    "figure_png": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\xor\\xor_decision_boundary_and_energy.png"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "experiment": "mnist_baseline",
+  "config": {
+    "dims": [
+      784,
+      500,
+      10
+    ],
+    "epochs": 15,
+    "batch_size": 20,
+    "lr_ff": [
+      0.005,
+      0.005
+    ],
+    "lr_fb": [
+      0.001,
+      0.001
+    ],
+    "lr_decay": 0.95,
+    "x_lr": 0.6,
+    "x_lr_stop": 0.02,
+    "x_lr_rule": "divide_by_slow_loop_index",
+    "x_lr_decay_multiplier": 0.01,
+    "num_inference_steps": 20,
+    "activation": "relu",
+    "output_activation": "relu",
+    "use_gating": false,
+    "seed": 0,
+    "device": "cuda",
+    "data_source": "local_idx:E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\data\\MNIST\\raw",
+    "n_train": 50000,
+    "n_val": 10000,
+    "n_test": 10000
+  },
+  "metrics": {
+    "total_elapsed_sec": 259.71,
+    "final_train_acc": 0.8242200016975403,
+    "final_val_acc": 0.8180999755859375,
+    "final_test_acc": 0.8296999931335449,
+    "peak_val_acc": 0.8202000260353088,
+    "peak_test_acc": 0.8306999802589417,
+    "peak_test_epoch": 14,
+    "official_5seed_peak_ref": 0.8284,
+    "initial_clamped_energy": 0.23562840884551406,
+    "final_clamped_energy": 0.06846181720531312,
+    "test_dead_neuron_ratio": 0.0,
+    "test_zero_activation_ratio": 0.08310139924287796,
+    "test_activation_variance": 0.000401112949475646,
+    "wf_wb_angle_deg": 73.82270287039755
+  },
+  "artifacts": {
+    "history_csv": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\mnist\\mnist_history.csv",
+    "figure_png": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\mnist\\mnist_baseline_curves.png"
+  }
+}

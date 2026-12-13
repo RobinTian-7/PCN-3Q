@@ -1,0 +1,13 @@
+# Python & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mplconfig/
+
+# Local downloaded datasets & binary checkpoints (do not commit)
+data/
+*.ubyte
+*.ubyte.gz
+*.pt
+*.pth
+*.ckpt

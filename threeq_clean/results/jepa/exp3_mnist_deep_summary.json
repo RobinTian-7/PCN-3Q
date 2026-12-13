@@ -1,0 +1,81 @@
+{
+  "experiment": "exp3_mnist_784_500_256_10",
+  "dims": [
+    784,
+    500,
+    256,
+    10
+  ],
+  "device": "cuda",
+  "epochs": 12,
+  "results": {
+    "Deep Standard 3Q": {
+      "final_train_acc": 0.6555399894714355,
+      "final_val_acc": 0.6492999792098999,
+      "final_test_acc": 0.6596999764442444,
+      "peak_val_acc": 0.6492999792098999,
+      "peak_val_epoch": 12,
+      "peak_test_acc": 0.6596999764442444,
+      "peak_test_epoch": 12,
+      "test_acc_at_best_val": 0.6596999764442444,
+      "h1_initial_var": 0.0077104088850319386,
+      "h1_final_var": 0.000386877974960953,
+      "h2_initial_var": 0.0010433226125314832,
+      "h2_final_var": 0.00015565381909254938,
+      "h1_final_dead_ratio": 0.0,
+      "h2_final_dead_ratio": 0.0,
+      "h1_final_zero_ratio": 0.06888339668512344,
+      "h2_final_zero_ratio": 0.08757851272821426,
+      "final_energy": 0.07533453480018652,
+      "elapsed_sec": 267.02
+    },
+    "Deep +VICReg (Var+Cov)": {
+      "final_train_acc": 0.8278800249099731,
+      "final_val_acc": 0.8241000175476074,
+      "final_test_acc": 0.8299999833106995,
+      "peak_val_acc": 0.8345999717712402,
+      "peak_val_epoch": 5,
+      "peak_test_acc": 0.8373000025749207,
+      "peak_test_epoch": 5,
+      "test_acc_at_best_val": 0.8373000025749207,
+      "h1_initial_var": 0.0077104088850319386,
+      "h1_final_var": 0.06379660964012146,
+      "h2_initial_var": 0.0010433226125314832,
+      "h2_final_var": 0.05204218253493309,
+      "h1_final_dead_ratio": 0.0,
+      "h2_final_dead_ratio": 0.0,
+      "h1_final_zero_ratio": 0.051732998341321945,
+      "h2_final_zero_ratio": 0.22551797330379486,
+      "final_energy": 0.0983609347583726,
+      "elapsed_sec": 329.85
+    },
+    "Deep +Single-Phase Lateral": {
+      "final_train_acc": 0.8185799717903137,
+      "final_val_acc": 0.8133999705314636,
+      "final_test_acc": 0.8230999708175659,
+      "peak_val_acc": 0.8137000203132629,
+      "peak_val_epoch": 11,
+      "peak_test_acc": 0.823199987411499,
+      "peak_test_epoch": 11,
+      "test_acc_at_best_val": 0.823199987411499,
+      "h1_initial_var": 0.012241722084581852,
+      "h1_final_var": 0.0014739525504410267,
+      "h2_initial_var": 0.0026172122452408075,
+      "h2_final_var": 0.0009743640548549592,
+      "h1_final_dead_ratio": 0.0,
+      "h2_final_dead_ratio": 0.0,
+      "h1_final_zero_ratio": 0.07417619973421097,
+      "h2_final_zero_ratio": 0.23148320615291595,
+      "final_energy": 0.05468663799942587,
+      "elapsed_sec": 919.08
+    }
+  },
+  "artifacts": {
+    "figure_png": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\jepa_mnist_deep_comparison.png",
+    "csv": {
+      "exp3_deep_standard": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\exp3_deep_standard.csv",
+      "exp3_deep_vicreg": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\exp3_deep_vicreg.csv",
+      "exp3_deep_lateral": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\jepa\\exp3_deep_lateral.csv"
+    }
+  }
+}

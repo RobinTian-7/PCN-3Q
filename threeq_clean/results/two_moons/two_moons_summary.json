@@ -1,0 +1,41 @@
+{
+  "experiment": "two_moons",
+  "config": {
+    "n_samples": 400,
+    "noise": 0.12,
+    "dims": [
+      2,
+      32,
+      2
+    ],
+    "epochs": 60,
+    "batch_size": 16,
+    "lr_ff": 0.05,
+    "lr_fb": 0.002,
+    "lr_decay": 1.0,
+    "x_lr": 0.6,
+    "num_inference_steps": 20,
+    "update_u_with": "increment",
+    "use_gating": true,
+    "seed": 1,
+    "device": "cpu"
+  },
+  "metrics": {
+    "final_train_acc": 0.8666666746139526,
+    "final_test_acc": 0.8899999856948853,
+    "peak_test_acc": 0.8899999856948853,
+    "final_train_mse": 0.1508607715368271,
+    "final_test_mse": 0.1510104387998581,
+    "initial_clamped_energy": 1.9661321640014648,
+    "final_clamped_energy": 0.830471699523429,
+    "dead_neuron_ratio": 0.0,
+    "zero_activation_ratio": 0.5306249856948853,
+    "activation_variance": 0.004988991655409336,
+    "wf_wb_identity_err": 1.2206996381282806,
+    "wf_wb_angle_deg": 68.69535840764443
+  },
+  "artifacts": {
+    "history_csv": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\two_moons\\two_moons_history.csv",
+    "figure_png": "E:\\南大\\01 学期资料\\05 大三上\\12神经科学导论\\PCN-3Q\\threeq_clean\\results\\two_moons\\two_moons_boundary_and_curves.png"
+  }
+}
