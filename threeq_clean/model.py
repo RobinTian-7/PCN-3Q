@@ -63,6 +63,7 @@ class ThreeQConfig:
     activation: str = "relu"                   # hidden layer activation
     output_activation: str = "identity"        # output layer activation during free inference
     use_gating: bool = False                   # gate post-synaptic error by f'(x)
+    gate_output: bool = True                   # when use_gating=True, also gate output layer by output_act'(x_L)
     weight_init: str = "xavier_uniform"        # "xavier_uniform", "xavier_normal", "kaiming_uniform", "normal"
     init_scale: float = 1.0
     state_init: str = "zeros"                  # "zeros", "forward", "random"
@@ -121,6 +122,7 @@ class ThreeQNetwork(nn.Module):
         activation: str | ActivationSpec = "relu",
         output_activation: str | ActivationSpec = "identity",
         use_gating: bool = False,
+        gate_output: bool = True,
         weight_init: str = "xavier_uniform",
         init_scale: float = 1.0,
         state_init: str = "zeros",
@@ -182,6 +184,7 @@ class ThreeQNetwork(nn.Module):
         self.hidden_act = get_activation_spec(activation)
         self.output_act = get_activation_spec(output_activation)
         self.use_gating = bool(use_gating)
+        self.gate_output = bool(gate_output)
         self.weight_init = weight_init
         self.init_scale = float(init_scale)
         self.state_init = state_init
@@ -262,6 +265,7 @@ class ThreeQNetwork(nn.Module):
             activation=config.activation,
             output_activation=config.output_activation,
             use_gating=config.use_gating,
+            gate_output=config.gate_output,
             weight_init=config.weight_init,
             init_scale=config.init_scale,
             state_init=config.state_init,
@@ -608,9 +612,10 @@ class ThreeQNetwork(nn.Module):
                 ef = (post_x - self.vfs[l + 1]) * ff_scale
                 self.efs[l + 1] = ef
 
+                is_output = l + 1 == self.num_layers - 1
                 post_signal = ef
-                if self.use_gating:
-                    act = self.output_act if (l + 1 == self.num_layers - 1) else self.hidden_act
+                if self.use_gating and ((not is_output) or self.gate_output):
+                    act = self.output_act if is_output else self.hidden_act
                     post_signal = post_signal * act.gate_fn(post_x)
 
                 dw_base = self._mean_hebbian_dw(pre, post_signal)
@@ -618,8 +623,8 @@ class ThreeQNetwork(nn.Module):
 
                 if (l + 1) in reg_ff:
                     r_sig = reg_ff[l + 1]
-                    if self.use_gating and self.gate_reg_signal:
-                        act = self.output_act if (l + 1 == self.num_layers - 1) else self.hidden_act
+                    if self.use_gating and self.gate_reg_signal and ((not is_output) or self.gate_output):
+                        act = self.output_act if is_output else self.hidden_act
                         r_sig = r_sig * act.gate_fn(post_x)
                     r_step = eff_lr_ff[l] if eff_reg_lr is None else eff_reg_lr
                     delta_w = delta_w + r_step * self._mean_hebbian_dw(pre, r_sig)

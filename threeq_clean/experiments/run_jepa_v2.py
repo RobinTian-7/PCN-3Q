@@ -77,13 +77,16 @@ MOONS_HP = dict(
 )
 
 
-def mnist_base(dims: list[int]) -> dict[str, Any]:
+def mnist_base(dims: list[int], *, hidden_gating: bool = False, gate_reg_signal: bool = False) -> dict[str, Any]:
     n = len(dims) - 1
     return dict(
         dims=dims, lr_ff=[0.005] * n, lr_fb=[0.001] * n, gamma_f=0.5, gamma_b=0.5,
         update_u_with="increment", update_scheme="sequential", x_lr=0.6, x_lr_stop=0.02,
         x_lr_rule="divide_by_slow_loop_index", x_lr_decay_multiplier=0.01, num_inference_steps=20,
-        activation="relu", output_activation="relu", use_gating=False, weight_init="xavier_uniform",
+        activation="relu", output_activation="relu",
+        use_gating=hidden_gating, gate_output=(not hidden_gating),
+        gate_reg_signal=gate_reg_signal,
+        weight_init="xavier_uniform",
     )
 
 
@@ -204,7 +207,8 @@ MNIST_HP_DEFAULT = dict(
 
 def task_mnist(
     method: str, seed: int, hp: dict[str, Any], dims: list[int], epochs: int, out_dir: str,
-    tag: str, threads: int, with_test: bool = True,
+    tag: str, threads: int, with_test: bool = True, hidden_gating: bool = False,
+    gate_reg_signal: bool = False,
 ) -> dict[str, Any]:
     result_path = Path(out_dir) / f"{tag}_{method}_s{seed}.json"
     if result_path.exists():  # resume: a finished run is not recomputed
@@ -212,7 +216,7 @@ def task_mnist(
     torch.set_num_threads(threads)
     seed_everything(seed)
     b = load_mnist_datasets(n_val=10000, val_split_seed=0, one_hot=True)
-    base_kw = mnist_base(dims)
+    base_kw = mnist_base(dims, hidden_gating=hidden_gating, gate_reg_signal=gate_reg_signal)
     model = build_model(method, base_kw, hp, seed)
     n_conn = len(dims) - 1
     base_reg_lr = model.reg_lr
@@ -353,7 +357,11 @@ def print_tables() -> None:
             print(f"| {r['tag']}{sel} | {r['method']} | {hp['reg_lr']} | {hp['reg_decay']} | {ts} | {aug} | "
                   f"{r['final_val'] * 100:.2f} | {r['best_val'] * 100:.2f} ({r['best_val_epoch']}) |")
         print()
-    for name in ("mnist", "mnist-ablations", "mnist-deep"):
+    for name in (
+        "mnist", "mnist-ablations", "mnist-deep",
+        "mnist-hidden-gate", "mnist-deep-hidden-gate",
+        "mnist-hidden-gate-reg-gated", "mnist-deep-hidden-gate-reg-gated",
+    ):
         p = OUT_ROOT / name / "summary.json"
         if not p.exists():
             continue
@@ -378,6 +386,10 @@ def main() -> None:
     ap.add_argument("--methods", nargs="*", default=None)
     ap.add_argument("--seeds", nargs="*", type=int, default=None)
     ap.add_argument("--out-name", default=None, help="output sub-directory (default: the sub-command name)")
+    ap.add_argument("--hidden-gating", action="store_true",
+                    help="MNIST only: gate hidden-layer weight updates by f'(x) while leaving output layer ungated")
+    ap.add_argument("--gate-reg-signal", action="store_true",
+                    help="MNIST only: also gate reg_fn signals by f'(x) when --hidden-gating is enabled")
     args = ap.parse_args()
 
     if args.cmd == "tables":
@@ -404,7 +416,8 @@ def main() -> None:
                   f"{[round(v * 100) for v in s['test_acc']['per_seed']]} dead {s['dead']['mean']:.0%}")
 
     elif args.cmd == "mnist-tune":
-        jobs = [(m, 0, hp, [784, 500, 10], 15, str(out), f"cfg{i}", args.threads, False)
+        jobs = [(m, 0, hp, [784, 500, 10], 15, str(out), f"cfg{i}", args.threads, False,
+                 args.hidden_gating, args.gate_reg_signal)
                 for i, (m, hp) in enumerate(tune_grid())]
         res = run_pool(task_mnist, jobs, args.workers)
         best: dict[str, dict[str, Any]] = {}
@@ -437,11 +450,14 @@ def main() -> None:
         jobs = []
         for m in methods:
             hp = {**MNIST_HP_DEFAULT, **hp_for(m)}
-            jobs += [(m, s, hp, dims, epochs, str(out), args.cmd, args.threads, True) for s in seeds]
+            jobs += [(m, s, hp, dims, epochs, str(out), args.cmd, args.threads, True,
+                      args.hidden_gating, args.gate_reg_signal) for s in seeds]
         res = run_pool(task_mnist, jobs, args.workers)
         keys = ["final_test", "test_at_best_val", "best_val", "final_val", "train_acc", "dead", "zero",
                 "var", "angle", "sec"]
-        save_json({"dims": dims, "epochs": epochs, "hp_source": rel(OUT_ROOT / "mnist-tune" / "summary.json"),
+        save_json({"dims": dims, "epochs": epochs, "hidden_gating": args.hidden_gating,
+                   "gate_reg_signal": args.gate_reg_signal,
+                   "hp_source": rel(OUT_ROOT / "mnist-tune" / "summary.json"),
                    "summary": summarize(res, keys), "runs": res}, out / "summary.json")
         for m, s in summarize(res, keys).items():
             print(f"{m:18s} final_test {s['final_test']['mean']:.2%} ± {s['final_test']['std']:.2%} | "

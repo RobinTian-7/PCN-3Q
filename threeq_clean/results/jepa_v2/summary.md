@@ -144,6 +144,33 @@ Per seed, `jepa` minus `vicreg`: final test +0.16, −0.01, −0.02, +0.10, +0.1
 
 Per seed, `jepa` minus `vicreg` at the final epoch: +0.32, +0.83, +0.31 (mean +0.49 ± 0.30).
 
+### Follow-up: Hidden-only gating (`use_gating=True, gate_output=False`) on MNIST, seeds 0-2
+
+Motivated by `threeq/run_mnist_compare.py` (where gating hidden layers while keeping the output layer ungated added +4.3 points on 784-500-10, whereas gating the output layer collapsed one-hot classification), we added `gate_output` to `ThreeQNetwork` and evaluated the v2 tuned `vicreg` (`cfg5`) and `jepa` (`cfg7`) configs under hidden-only gating, with `gate_reg_signal=False` (default) vs `gate_reg_signal=True`.
+
+**Single hidden layer (`784-500-10`, 15 epochs, seeds 0-2):**
+
+| gating setup | method | final test % | test % at best-val | final train % | dead % | zero % | hidden var | W_f/W_b angle ° |
+|---|---|---|---|---|---|---|---|---|
+| hidden-only, `gate_reg_signal=False` | baseline | 87.35 ± 0.76 | 87.33 ± 0.77 | 86.79 ± 0.31 | 0.0 | 76.7 | 5.79e-04 | 63.4 |
+| hidden-only, `gate_reg_signal=False` | vicreg | 20.29 ± 0.71 | 38.58 ± 1.33 | 21.33 ± 0.63 | 0.0 | 99.6 | 1.68e-03 | 80.0 |
+| hidden-only, `gate_reg_signal=False` | jepa | 21.94 ± 0.69 | 43.03 ± 1.74 | 23.15 ± 0.78 | 0.0 | 99.5 | 2.38e-03 | 79.1 |
+| hidden-only, `gate_reg_signal=True` | **vicreg** | **91.53 ± 0.01** | 91.52 ± 0.02 | 91.29 ± 0.07 | 0.0 | 51.3 | 4.74e-02 | 80.6 |
+| hidden-only, `gate_reg_signal=True` | **jepa** | **91.59 ± 0.04** | 91.58 ± 0.04 | 91.30 ± 0.10 | 0.0 | 51.8 | 5.98e-02 | 80.2 |
+
+**Double hidden layer (`784-500-256-10`, 12 epochs, seeds 0-2):**
+
+| gating setup | method | final test % | test % at best-val | final train % | dead % | zero % | hidden var | W_f/W_b angle ° |
+|---|---|---|---|---|---|---|---|---|
+| hidden-only, `gate_reg_signal=False` | baseline | 11.24 ± 1.59 | 12.30 ± 2.23 | 11.71 ± 1.66 | 0.1 | 95.7 | 9.76e-07 | 76.8 |
+| hidden-only, `gate_reg_signal=False` | vicreg | 30.59 ± 0.77 | 39.68 ± 3.02 | 31.21 ± 0.79 | 0.0 | 91.2 | 2.29e-02 | 82.7 |
+| hidden-only, `gate_reg_signal=False` | jepa | 32.34 ± 0.61 | 42.88 ± 2.33 | 32.99 ± 0.68 | 0.0 | 90.6 | 3.03e-02 | 82.8 |
+| hidden-only, `gate_reg_signal=True` | **vicreg** | **87.15 ± 0.10** | 87.19 ± 0.16 | 86.79 ± 0.23 | 0.0 | 31.5 | 4.87e-02 | 83.5 |
+| hidden-only, `gate_reg_signal=True` | **jepa** | **87.71 ± 0.41** | 87.73 ± 0.38 | 87.26 ± 0.22 | 0.0 | 31.2 | 6.27e-02 | 82.8 |
+
+**Why `gate_reg_signal` flips accuracy from 20–32 % to 87–91.6 %:**
+When hidden layers are gated (`use_gating=True`), 3Q zeroes its prediction-error update `e_f * f'(x)` whenever `x_b = 0`, removing the restoring force that pushes negative pre-activations back toward zero. With `gate_reg_signal=False`, VICReg's variance signal `+(z_b - mean(z)) / std` sends `-mean(z)/std < 0` on all zero-activation rows unopposed; on non-negative MNIST inputs, this monotonically drives `W_f` negative, blowing up `clamped_energy` to 234–565 and pushing zero-activation sparsity to 91–99.6 %. Setting `gate_reg_signal=True` stops this negative-weight runaway (`clamped_energy` returns to 0.12–0.21, sparsity settles at 51 % single / 31 % deep), combining hidden-layer ReLU feature specialization with VICReg/JEPA variance preservation for +6.0 points on single-layer MNIST (91.59 % vs 85.60 %) and +3.35 points on deep MNIST (87.71 % vs 84.36 %, still rising at epoch 12).
+
 ### Compute (ms per training step, batch 20, 2 threads, quiet machine)
 
 | network | baseline | vicreg | jepa_no_pred | jepa |
@@ -171,6 +198,10 @@ Per seed, `jepa` minus `vicreg` at the final epoch: +0.32, +0.83, +0.31 (mean +0
 .venv/bin/python threeq_clean/experiments/run_jepa_v2.py mnist --methods baseline vicreg jepa jepa_no_vicreg --seeds 0 1 2 3 4 --workers 8 --threads 2   # ~7 min
 .venv/bin/python threeq_clean/experiments/run_jepa_v2.py mnist --out-name mnist-ablations --methods jepa_no_pred jepa_no_ema jepa_no_predictor --seeds 0 1 2 --workers 8 --threads 2   # ~5 min
 .venv/bin/python threeq_clean/experiments/run_jepa_v2.py mnist-deep --methods baseline vicreg jepa jepa_no_vicreg --seeds 0 1 2 --workers 8 --threads 2   # ~6 min
+.venv/bin/python threeq_clean/experiments/run_jepa_v2.py mnist --hidden-gating --out-name mnist-hidden-gate --methods baseline vicreg jepa --seeds 0 1 2 --workers 9 --threads 2
+.venv/bin/python threeq_clean/experiments/run_jepa_v2.py mnist-deep --hidden-gating --out-name mnist-deep-hidden-gate --methods baseline vicreg jepa --seeds 0 1 2 --workers 9 --threads 2
+.venv/bin/python threeq_clean/experiments/run_jepa_v2.py mnist --hidden-gating --gate-reg-signal --out-name mnist-hidden-gate-reg-gated --methods vicreg jepa --seeds 0 1 2 --workers 6 --threads 2
+.venv/bin/python threeq_clean/experiments/run_jepa_v2.py mnist-deep --hidden-gating --gate-reg-signal --out-name mnist-deep-hidden-gate-reg-gated --methods vicreg jepa --seeds 0 1 2 --workers 6 --threads 1
 .venv/bin/python threeq_clean/experiments/run_jepa_v2.py tables
 ```
 
