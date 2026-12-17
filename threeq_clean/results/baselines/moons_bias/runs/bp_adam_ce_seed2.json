@@ -1,0 +1,25 @@
+{
+  "task": "moons_bias",
+  "method": "bp_adam_ce",
+  "label": "BP (Adam, CE, bias) [reference]",
+  "seed": 2,
+  "lr": 0.03,
+  "lr_source": "tuning.json",
+  "dims": [
+    2,
+    32,
+    2
+  ],
+  "epochs": 60,
+  "batch_size": 16,
+  "lr_decay": 1.0,
+  "threads": 1,
+  "final_test_acc": 1.0,
+  "final_train_acc": 1.0,
+  "final_zero_ratio": 0.6846874952316284,
+  "final_dead_ratio": 0.15625,
+  "final_act_var": 0.40350964665412903,
+  "epochs_run": 60,
+  "diverged": false,
+  "time_s": 0.14
+}

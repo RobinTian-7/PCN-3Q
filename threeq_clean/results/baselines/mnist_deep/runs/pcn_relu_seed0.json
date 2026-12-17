@@ -1,0 +1,29 @@
+{
+  "task": "mnist_deep",
+  "method": "pcn_relu",
+  "label": "PCN ReLU",
+  "seed": 0,
+  "lr": 0.1,
+  "lr_source": "tuning.json",
+  "dims": [
+    784,
+    500,
+    256,
+    10
+  ],
+  "epochs": 12,
+  "batch_size": 20,
+  "lr_decay": 0.95,
+  "threads": 4,
+  "final_test_acc": 0.9699000120162964,
+  "final_train_acc": 0.983460009098053,
+  "final_zero_ratio": 0.629974365234375,
+  "final_dead_ratio": 0.0,
+  "final_act_var": 0.010390417650341988,
+  "epochs_run": 12,
+  "diverged": false,
+  "time_s": 86.11,
+  "best_val_epoch": 12,
+  "best_val_acc": 0.9696999788284302,
+  "test_acc_at_best_val": 0.9699000120162964
+}

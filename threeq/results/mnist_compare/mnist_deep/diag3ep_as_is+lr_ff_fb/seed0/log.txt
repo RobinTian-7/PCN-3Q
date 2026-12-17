@@ -1,0 +1,7 @@
+Adjusted defaults for mnist: batch_size=20, num_inference_iterations=20
+Using device: cpu | dims=[784, 500, 256, 10] | update_u_with=increment
+Epoch 00 | train acc (online) nan | val acc 0.0699 | test acc 0.0604 | 1s
+Epoch 01 | train acc (online) 0.1246 | val acc 0.1453 | test acc 0.1420 | 26s
+Epoch 02 | train acc (online) 0.1546 | val acc 0.1683 | test acc 0.1607 | 50s
+Epoch 03 | train acc (online) 0.1699 | val acc 0.1782 | test acc 0.1687 | 75s
+Saved threeq/results/mnist_compare/mnist_deep/diag3ep_as_is+lr_ff_fb/seed0/history.csv and threeq/results/mnist_compare/mnist_deep/diag3ep_as_is+lr_ff_fb/seed0/summary.json

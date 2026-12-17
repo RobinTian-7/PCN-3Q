@@ -1,0 +1,48 @@
+{
+  "run": "mnist/as_is/seed0",
+  "summary_final_test_acc": 0.8966,
+  "evaluate_bs1000": 0.8966,
+  "weights_unchanged_by_eval": true,
+  "learn_never_called_in_eval": true,
+  "label_free_bs1000": 0.8966000080108643,
+  "fresh_model_per_batch_bs1000": {
+    "acc": 0.8966000080108643,
+    "argmax_agree_with_ref": 1.0,
+    "max_abs_output_diff": 0.0
+  },
+  "reversed_order_bs1000": {
+    "acc": 0.8966000080108643,
+    "argmax_agree_with_ref": 1.0,
+    "max_abs_output_diff": 0.0
+  },
+  "random_order_bs1000": {
+    "acc": 0.8966000080108643,
+    "argmax_agree_with_ref": 1.0,
+    "max_abs_output_diff": 0.0
+  },
+  "bs20": {
+    "acc": 0.8966000080108643,
+    "argmax_agree_with_ref": 1.0,
+    "max_abs_output_diff": 0.0
+  },
+  "bs1": {
+    "acc": 0.8966000080108643,
+    "argmax_agree_with_ref": 1.0,
+    "max_abs_output_diff": 5.2601099014282227e-05
+  },
+  "garbage_state_before_each_batch": {
+    "acc": 0.8966000080108643,
+    "argmax_agree_with_ref": 1.0,
+    "max_abs_output_diff": 0.0
+  },
+  "learn_on_true_test_labels_then_predict": {
+    "acc": 0.8966000080108643,
+    "argmax_agree_with_ref": 1.0,
+    "max_abs_output_diff": 0.0
+  },
+  "positive_control_leaky_predict_no_reset": {
+    "acc": 0.9099000096321106,
+    "argmax_agree_with_ref": 0.9851999878883362,
+    "max_abs_output_diff": 0.10287511348724365
+  }
+}

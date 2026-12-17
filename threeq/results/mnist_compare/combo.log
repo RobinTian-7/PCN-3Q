@@ -1,0 +1,4 @@
+2 runs, 2 to do, 2 workers x 2 threads
+[ok] threeq/results/mnist_compare/mnist/parity-no_post_gate-xavier/seed0
+[ok] threeq/results/mnist_compare/mnist/parity-no_post_gate-xavier-no_eb_gate/seed0
+done: 2/2 ok

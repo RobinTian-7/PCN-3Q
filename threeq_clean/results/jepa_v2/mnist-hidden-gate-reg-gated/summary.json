@@ -1,0 +1,401 @@
+{
+  "dims": [
+    784,
+    500,
+    10
+  ],
+  "epochs": 15,
+  "hidden_gating": true,
+  "gate_reg_signal": true,
+  "hp_source": "threeq_clean/results/jepa_v2/mnist-tune/summary.json",
+  "summary": {
+    "vicreg": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "final_test": {
+        "mean": 0.9153333504994711,
+        "std": 0.00011548921486141587,
+        "per_seed": [
+          0.9154000282287598,
+          0.9154000282287598,
+          0.9151999950408936
+        ]
+      },
+      "test_at_best_val": {
+        "mean": 0.915233333905538,
+        "std": 0.00015277787081670563,
+        "per_seed": [
+          0.9154000282287598,
+          0.9150999784469604,
+          0.9151999950408936
+        ]
+      },
+      "best_val": {
+        "mean": 0.9066666563351949,
+        "std": 0.0018610121295060884,
+        "per_seed": [
+          0.904699981212616,
+          0.9083999991416931,
+          0.9068999886512756
+        ]
+      },
+      "final_val": {
+        "mean": 0.906333327293396,
+        "std": 0.0014364436661739577,
+        "per_seed": [
+          0.904699981212616,
+          0.9074000120162964,
+          0.9068999886512756
+        ]
+      },
+      "train_acc": {
+        "mean": 0.9128866791725159,
+        "std": 0.000691754394982223,
+        "per_seed": [
+          0.9131600260734558,
+          0.9121000170707703,
+          0.9133999943733215
+        ]
+      },
+      "dead": {
+        "mean": 0.0,
+        "std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "zero": {
+        "mean": 0.512641191482544,
+        "std": 0.005535258065936992,
+        "per_seed": [
+          0.5076586008071899,
+          0.5116655826568604,
+          0.5185993909835815
+        ]
+      },
+      "var": {
+        "mean": 0.04738598441084226,
+        "std": 0.0006623741358968352,
+        "per_seed": [
+          0.047480374574661255,
+          0.047996100038290024,
+          0.0466814786195755
+        ]
+      },
+      "angle": {
+        "mean": 80.61442099991021,
+        "std": 0.03657572103965447,
+        "per_seed": [
+          80.6136013772098,
+          80.65139964407665,
+          80.57826197844416
+        ]
+      },
+      "sec": {
+        "mean": 177.63333333333333,
+        "std": 0.1527525231652015,
+        "per_seed": [
+          177.8,
+          177.5,
+          177.6
+        ]
+      }
+    },
+    "jepa": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "final_test": {
+        "mean": 0.9158666729927063,
+        "std": 0.00037858849079336945,
+        "per_seed": [
+          0.9162999987602234,
+          0.9156000018119812,
+          0.9157000184059143
+        ]
+      },
+      "test_at_best_val": {
+        "mean": 0.9158333341280619,
+        "std": 0.0004163354756020337,
+        "per_seed": [
+          0.9162999987602234,
+          0.9154999852180481,
+          0.9157000184059143
+        ]
+      },
+      "best_val": {
+        "mean": 0.9066999951998392,
+        "std": 0.0007549863554182898,
+        "per_seed": [
+          0.9059000015258789,
+          0.9067999720573425,
+          0.9074000120162964
+        ]
+      },
+      "final_val": {
+        "mean": 0.9064333438873291,
+        "std": 0.0008386514671997711,
+        "per_seed": [
+          0.9059000015258789,
+          0.906000018119812,
+          0.9074000120162964
+        ]
+      },
+      "train_acc": {
+        "mean": 0.9129666686058044,
+        "std": 0.0009687635220873165,
+        "per_seed": [
+          0.9137399792671204,
+          0.9118800163269043,
+          0.9132800102233887
+        ]
+      },
+      "dead": {
+        "mean": 0.0,
+        "std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "zero": {
+        "mean": 0.5182907183965048,
+        "std": 0.004012497251162291,
+        "per_seed": [
+          0.5147185921669006,
+          0.5175213813781738,
+          0.5226321816444397
+        ]
+      },
+      "var": {
+        "mean": 0.05979262664914131,
+        "std": 0.0005169104229061666,
+        "per_seed": [
+          0.059686437249183655,
+          0.060354385524988174,
+          0.059337057173252106
+        ]
+      },
+      "angle": {
+        "mean": 80.16380154614833,
+        "std": 0.016177678053986722,
+        "per_seed": [
+          80.18216564809678,
+          80.1575837972739,
+          80.15165519307433
+        ]
+      },
+      "sec": {
+        "mean": 229.6,
+        "std": 0.5,
+        "per_seed": [
+          229.1,
+          230.1,
+          229.6
+        ]
+      }
+    }
+  },
+  "runs": [
+    {
+      "method": "vicreg",
+      "seed": 0,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.904699981212616,
+      "best_val": 0.904699981212616,
+      "best_val_epoch": 15,
+      "sec": 177.8,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate-reg-gated/mnist_vicreg_s0.csv",
+      "final_test": 0.9154000282287598,
+      "test_at_best_val": 0.9154000282287598,
+      "train_acc": 0.9131600260734558,
+      "dead": 0.0,
+      "zero": 0.5076586008071899,
+      "var": 0.047480374574661255,
+      "angle": 80.6136013772098
+    },
+    {
+      "method": "vicreg",
+      "seed": 1,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.9074000120162964,
+      "best_val": 0.9083999991416931,
+      "best_val_epoch": 14,
+      "sec": 177.5,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate-reg-gated/mnist_vicreg_s1.csv",
+      "final_test": 0.9154000282287598,
+      "test_at_best_val": 0.9150999784469604,
+      "train_acc": 0.9121000170707703,
+      "dead": 0.0,
+      "zero": 0.5116655826568604,
+      "var": 0.047996100038290024,
+      "angle": 80.65139964407665
+    },
+    {
+      "method": "vicreg",
+      "seed": 2,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.9068999886512756,
+      "best_val": 0.9068999886512756,
+      "best_val_epoch": 15,
+      "sec": 177.6,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate-reg-gated/mnist_vicreg_s2.csv",
+      "final_test": 0.9151999950408936,
+      "test_at_best_val": 0.9151999950408936,
+      "train_acc": 0.9133999943733215,
+      "dead": 0.0,
+      "zero": 0.5185993909835815,
+      "var": 0.0466814786195755,
+      "angle": 80.57826197844416
+    },
+    {
+      "method": "jepa",
+      "seed": 0,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.9059000015258789,
+      "best_val": 0.9059000015258789,
+      "best_val_epoch": 15,
+      "sec": 229.1,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate-reg-gated/mnist_jepa_s0.csv",
+      "final_test": 0.9162999987602234,
+      "test_at_best_val": 0.9162999987602234,
+      "train_acc": 0.9137399792671204,
+      "dead": 0.0,
+      "zero": 0.5147185921669006,
+      "var": 0.059686437249183655,
+      "angle": 80.18216564809678
+    },
+    {
+      "method": "jepa",
+      "seed": 1,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.906000018119812,
+      "best_val": 0.9067999720573425,
+      "best_val_epoch": 13,
+      "sec": 230.1,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate-reg-gated/mnist_jepa_s1.csv",
+      "final_test": 0.9156000018119812,
+      "test_at_best_val": 0.9154999852180481,
+      "train_acc": 0.9118800163269043,
+      "dead": 0.0,
+      "zero": 0.5175213813781738,
+      "var": 0.060354385524988174,
+      "angle": 80.1575837972739
+    },
+    {
+      "method": "jepa",
+      "seed": 2,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.9074000120162964,
+      "best_val": 0.9074000120162964,
+      "best_val_epoch": 15,
+      "sec": 229.6,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate-reg-gated/mnist_jepa_s2.csv",
+      "final_test": 0.9157000184059143,
+      "test_at_best_val": 0.9157000184059143,
+      "train_acc": 0.9132800102233887,
+      "dead": 0.0,
+      "zero": 0.5226321816444397,
+      "var": 0.059337057173252106,
+      "angle": 80.15165519307433
+    }
+  ]
+}

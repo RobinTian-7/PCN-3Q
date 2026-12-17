@@ -1,0 +1,25 @@
+{
+  "task": "moons",
+  "method": "bp_sgd",
+  "label": "BP (SGD, MSE)",
+  "seed": 4,
+  "lr": 0.1,
+  "lr_source": "tuning.json",
+  "dims": [
+    2,
+    32,
+    2
+  ],
+  "epochs": 60,
+  "batch_size": 16,
+  "lr_decay": 1.0,
+  "threads": 1,
+  "final_test_acc": 0.8899999856948853,
+  "final_train_acc": 0.8633333444595337,
+  "final_zero_ratio": 0.4984374940395355,
+  "final_dead_ratio": 0.0,
+  "final_act_var": 0.056486133486032486,
+  "epochs_run": 60,
+  "diverged": false,
+  "time_s": 0.11
+}

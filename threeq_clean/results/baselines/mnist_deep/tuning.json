@@ -1,0 +1,30 @@
+{
+  "bp_sgd": {
+    "chosen_lr": 0.1,
+    "source": "reused from mnist"
+  },
+  "pcn_linear": {
+    "chosen_lr": 0.03,
+    "source": "reused from mnist"
+  },
+  "pcn_relu": {
+    "chosen_lr": 0.1,
+    "source": "reused from mnist"
+  },
+  "3q_linear": {
+    "chosen_lr": 3.0,
+    "source": "reused from mnist"
+  },
+  "3q_relu": {
+    "chosen_lr": 3.0,
+    "source": "reused from mnist"
+  },
+  "bp_adam_ce": {
+    "chosen_lr": 0.001,
+    "source": "reused from mnist"
+  },
+  "3q_relu_committed": {
+    "chosen_lr": 1.0,
+    "source": "fixed, not tuned"
+  }
+}

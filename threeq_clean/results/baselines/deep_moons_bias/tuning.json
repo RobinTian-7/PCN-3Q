@@ -1,0 +1,508 @@
+{
+  "bp_sgd": {
+    "chosen_lr": 0.1,
+    "at_grid_edge": false,
+    "n_values_tried": 4,
+    "criterion": "mean final val acc, then val MSE, over the tuning seeds",
+    "tune_epochs": 60,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.01,
+        "val_acc": 0.8888888955116272,
+        "val_mse": 0.08974655717611313,
+        "val_acc_per_seed": [
+          0.8666666746139526,
+          0.8799999952316284,
+          0.9200000166893005
+        ],
+        "diverged": false,
+        "time_s": 0.21
+      },
+      {
+        "lr": 0.03,
+        "val_acc": 0.9377777973810831,
+        "val_mse": 0.05252104997634888,
+        "val_acc_per_seed": [
+          0.9066666960716248,
+          0.9333333373069763,
+          0.9733333587646484
+        ],
+        "diverged": false,
+        "time_s": 0.18
+      },
+      {
+        "lr": 0.1,
+        "val_acc": 0.9911111195882162,
+        "val_mse": 0.016729481828709442,
+        "val_acc_per_seed": [
+          1.0,
+          0.9866666793823242,
+          0.9866666793823242
+        ],
+        "diverged": false,
+        "time_s": 0.18
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 0.9733333388964335,
+        "val_mse": 0.030692733824253082,
+        "val_acc_per_seed": [
+          1.0,
+          0.9866666793823242,
+          0.9333333373069763
+        ],
+        "diverged": false,
+        "time_s": 0.2
+      }
+    ]
+  },
+  "pcn_linear": {
+    "chosen_lr": 0.01,
+    "at_grid_edge": false,
+    "n_values_tried": 5,
+    "criterion": "mean final val acc, then val MSE, over the tuning seeds",
+    "tune_epochs": 60,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.00333333,
+        "val_acc": 0.853333314259847,
+        "val_mse": 0.10013942420482635,
+        "val_acc_per_seed": [
+          0.8399999737739563,
+          0.8799999952316284,
+          0.8399999737739563
+        ],
+        "diverged": false,
+        "time_s": 0.96
+      },
+      {
+        "lr": 0.01,
+        "val_acc": 0.8666666547457377,
+        "val_mse": 0.09556521972020467,
+        "val_acc_per_seed": [
+          0.8399999737739563,
+          0.8799999952316284,
+          0.8799999952316284
+        ],
+        "diverged": false,
+        "time_s": 0.99
+      },
+      {
+        "lr": 0.03,
+        "val_acc": 0.8622222145398458,
+        "val_mse": 0.09551787624756496,
+        "val_acc_per_seed": [
+          0.8399999737739563,
+          0.8799999952316284,
+          0.8666666746139526
+        ],
+        "diverged": false,
+        "time_s": 0.98
+      },
+      {
+        "lr": 0.1,
+        "val_acc": 0.84888889392217,
+        "val_mse": 0.09776891271273296,
+        "val_acc_per_seed": [
+          0.8133333325386047,
+          0.8666666746139526,
+          0.8666666746139526
+        ],
+        "diverged": false,
+        "time_s": 0.97
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 0.84888889392217,
+        "val_mse": 0.1153830960392952,
+        "val_acc_per_seed": [
+          0.8666666746139526,
+          0.8666666746139526,
+          0.8133333325386047
+        ],
+        "diverged": false,
+        "time_s": 0.98
+      }
+    ]
+  },
+  "pcn_relu": {
+    "chosen_lr": 0.3,
+    "at_grid_edge": false,
+    "n_values_tried": 5,
+    "criterion": "mean final val acc, then val MSE, over the tuning seeds",
+    "tune_epochs": 60,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.01,
+        "val_acc": 0.8622222344080607,
+        "val_mse": 0.10837164272864659,
+        "val_acc_per_seed": [
+          0.8533333539962769,
+          0.8533333539962769,
+          0.8799999952316284
+        ],
+        "diverged": false,
+        "time_s": 1.26
+      },
+      {
+        "lr": 0.03,
+        "val_acc": 0.9022222359975179,
+        "val_mse": 0.08007323741912842,
+        "val_acc_per_seed": [
+          0.9066666960716248,
+          0.8799999952316284,
+          0.9200000166893005
+        ],
+        "diverged": false,
+        "time_s": 1.24
+      },
+      {
+        "lr": 0.1,
+        "val_acc": 0.9733333388964335,
+        "val_mse": 0.03944179539879163,
+        "val_acc_per_seed": [
+          0.9599999785423279,
+          0.9866666793823242,
+          0.9733333587646484
+        ],
+        "diverged": false,
+        "time_s": 1.35
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 0.9866666793823242,
+        "val_mse": 0.01986715942621231,
+        "val_acc_per_seed": [
+          1.0,
+          0.9866666793823242,
+          0.9733333587646484
+        ],
+        "diverged": false,
+        "time_s": 1.36
+      },
+      {
+        "lr": 0.9,
+        "val_acc": 0.9866666793823242,
+        "val_mse": 0.025205573067069054,
+        "val_acc_per_seed": [
+          1.0,
+          0.9866666793823242,
+          0.9733333587646484
+        ],
+        "diverged": false,
+        "time_s": 1.33
+      }
+    ]
+  },
+  "pcn_tanh": {
+    "chosen_lr": 0.3,
+    "at_grid_edge": false,
+    "n_values_tried": 5,
+    "criterion": "mean final val acc, then val MSE, over the tuning seeds",
+    "tune_epochs": 60,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.01,
+        "val_acc": 0.8622222145398458,
+        "val_mse": 0.09691187739372253,
+        "val_acc_per_seed": [
+          0.8533333539962769,
+          0.8933333158493042,
+          0.8399999737739563
+        ],
+        "diverged": false,
+        "time_s": 1.38
+      },
+      {
+        "lr": 0.03,
+        "val_acc": 0.8755555550257365,
+        "val_mse": 0.08761886010567348,
+        "val_acc_per_seed": [
+          0.8666666746139526,
+          0.8933333158493042,
+          0.8666666746139526
+        ],
+        "diverged": false,
+        "time_s": 1.32
+      },
+      {
+        "lr": 0.1,
+        "val_acc": 0.9066666762034098,
+        "val_mse": 0.07039280484120052,
+        "val_acc_per_seed": [
+          0.9200000166893005,
+          0.8933333158493042,
+          0.9066666960716248
+        ],
+        "diverged": false,
+        "time_s": 1.34
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 0.9466666579246521,
+        "val_mse": 0.044694005201260247,
+        "val_acc_per_seed": [
+          0.9466666579246521,
+          0.9333333373069763,
+          0.9599999785423279
+        ],
+        "diverged": false,
+        "time_s": 1.31
+      },
+      {
+        "lr": 0.9,
+        "val_acc": 0.9066666762034098,
+        "val_mse": 0.07870176620781422,
+        "val_acc_per_seed": [
+          0.9866666793823242,
+          0.9866666793823242,
+          0.746666669845581
+        ],
+        "diverged": false,
+        "time_s": 1.31
+      }
+    ]
+  },
+  "3q_linear": {
+    "chosen_lr": 3.0,
+    "at_grid_edge": false,
+    "n_values_tried": 5,
+    "criterion": "mean final val acc, then val MSE, over the tuning seeds",
+    "tune_epochs": 60,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.1,
+        "val_acc": 0.8444444338480631,
+        "val_mse": 0.12726421654224396,
+        "val_acc_per_seed": [
+          0.8133333325386047,
+          0.8799999952316284,
+          0.8399999737739563
+        ],
+        "diverged": false,
+        "time_s": 1.81
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 0.8311110933621725,
+        "val_mse": 0.09920048465331395,
+        "val_acc_per_seed": [
+          0.8266666531562805,
+          0.8266666531562805,
+          0.8399999737739563
+        ],
+        "diverged": false,
+        "time_s": 1.95
+      },
+      {
+        "lr": 1.0,
+        "val_acc": 0.8444444338480631,
+        "val_mse": 0.09862786779801051,
+        "val_acc_per_seed": [
+          0.8266666531562805,
+          0.8399999737739563,
+          0.8666666746139526
+        ],
+        "diverged": false,
+        "time_s": 2.02
+      },
+      {
+        "lr": 3.0,
+        "val_acc": 0.8800000150998434,
+        "val_mse": 0.10170813153187434,
+        "val_acc_per_seed": [
+          0.8533333539962769,
+          0.8799999952316284,
+          0.9066666960716248
+        ],
+        "diverged": false,
+        "time_s": 2.03
+      },
+      {
+        "lr": 9.0,
+        "val_acc": 0.8133333325386047,
+        "val_mse": 0.14553313702344894,
+        "val_acc_per_seed": [
+          0.7599999904632568,
+          0.8533333539962769,
+          0.8266666531562805
+        ],
+        "diverged": false,
+        "time_s": 2.18
+      }
+    ]
+  },
+  "3q_relu": {
+    "chosen_lr": 0.3,
+    "at_grid_edge": false,
+    "n_values_tried": 4,
+    "criterion": "mean final val acc, then val MSE, over the tuning seeds",
+    "tune_epochs": 60,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.1,
+        "val_acc": 0.7244444489479065,
+        "val_mse": 0.22047720352808634,
+        "val_acc_per_seed": [
+          0.6000000238418579,
+          0.8666666746139526,
+          0.7066666483879089
+        ],
+        "diverged": false,
+        "time_s": 2.65
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 0.7822222113609314,
+        "val_mse": 0.15807896355787912,
+        "val_acc_per_seed": [
+          0.8133333325386047,
+          0.7599999904632568,
+          0.7733333110809326
+        ],
+        "diverged": false,
+        "time_s": 2.51
+      },
+      {
+        "lr": 1.0,
+        "val_acc": 0.7555555701255798,
+        "val_mse": 0.1675730844338735,
+        "val_acc_per_seed": [
+          0.8133333325386047,
+          0.7333333492279053,
+          0.7200000286102295
+        ],
+        "diverged": false,
+        "time_s": 2.68
+      },
+      {
+        "lr": 3.0,
+        "val_acc": 0.7822222113609314,
+        "val_mse": 0.1688923786083857,
+        "val_acc_per_seed": [
+          0.8399999737739563,
+          0.7333333492279053,
+          0.7733333110809326
+        ],
+        "diverged": false,
+        "time_s": 2.65
+      }
+    ]
+  },
+  "bp_adam_ce": {
+    "chosen_lr": 0.09,
+    "at_grid_edge": true,
+    "n_values_tried": 6,
+    "criterion": "mean final val acc, then val MSE, over the tuning seeds",
+    "tune_epochs": 60,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.0003,
+        "val_acc": 0.8888888756434122,
+        "val_mse": 0.08736709753672282,
+        "val_acc_per_seed": [
+          0.8399999737739563,
+          0.8933333158493042,
+          0.9333333373069763
+        ],
+        "diverged": false,
+        "time_s": 0.61
+      },
+      {
+        "lr": 0.001,
+        "val_acc": 0.9466666777928671,
+        "val_mse": 0.048471358915170036,
+        "val_acc_per_seed": [
+          0.9066666960716248,
+          0.9733333587646484,
+          0.9599999785423279
+        ],
+        "diverged": false,
+        "time_s": 0.61
+      },
+      {
+        "lr": 0.003,
+        "val_acc": 0.9866666793823242,
+        "val_mse": 0.00807772995904088,
+        "val_acc_per_seed": [
+          0.9866666793823242,
+          0.9866666793823242,
+          0.9866666793823242
+        ],
+        "diverged": false,
+        "time_s": 0.72
+      },
+      {
+        "lr": 0.01,
+        "val_acc": 0.9911111195882162,
+        "val_mse": 0.005859436321770772,
+        "val_acc_per_seed": [
+          1.0,
+          0.9866666793823242,
+          0.9866666793823242
+        ],
+        "diverged": false,
+        "time_s": 0.74
+      },
+      {
+        "lr": 0.03,
+        "val_acc": 0.995555559794108,
+        "val_mse": 0.0054863440071433916,
+        "val_acc_per_seed": [
+          1.0,
+          0.9866666793823242,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.74
+      },
+      {
+        "lr": 0.09,
+        "val_acc": 0.995555559794108,
+        "val_mse": 0.005135269224410877,
+        "val_acc_per_seed": [
+          1.0,
+          0.9866666793823242,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.72
+      }
+    ]
+  }
+}

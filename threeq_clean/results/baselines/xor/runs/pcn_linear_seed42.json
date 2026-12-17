@@ -1,0 +1,25 @@
+{
+  "task": "xor",
+  "method": "pcn_linear",
+  "label": "PCN linear",
+  "seed": 42,
+  "lr": 0.3,
+  "lr_source": "tuning.json",
+  "dims": [
+    2,
+    16,
+    1
+  ],
+  "epochs": 300,
+  "batch_size": 4,
+  "lr_decay": 1.0,
+  "threads": 1,
+  "final_test_acc": 0.5,
+  "final_train_acc": 0.5,
+  "final_zero_ratio": 0.0,
+  "final_dead_ratio": 0.0,
+  "final_act_var": 0.23084861040115356,
+  "epochs_run": 300,
+  "diverged": false,
+  "time_s": 0.08
+}

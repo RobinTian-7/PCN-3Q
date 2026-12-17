@@ -1,0 +1,19 @@
+Adjusted defaults for mnist: batch_size=20, num_inference_iterations=20
+Using device: cpu | dims=[784, 500, 10] | update_u_with=increment
+Epoch 00 | train acc (online) nan | val acc 0.1364 | test acc 0.1375 | 1s
+Epoch 01 | train acc (online) 0.2099 | val acc 0.3427 | test acc 0.3412 | 16s
+Epoch 02 | train acc (online) 0.4638 | val acc 0.5727 | test acc 0.5835 | 32s
+Epoch 03 | train acc (online) 0.6456 | val acc 0.7074 | test acc 0.7161 | 48s
+Epoch 04 | train acc (online) 0.7380 | val acc 0.7641 | test acc 0.7768 | 64s
+Epoch 05 | train acc (online) 0.7859 | val acc 0.8001 | test acc 0.8107 | 80s
+Epoch 06 | train acc (online) 0.8132 | val acc 0.8187 | test acc 0.8325 | 96s
+Epoch 07 | train acc (online) 0.8304 | val acc 0.8298 | test acc 0.8447 | 112s
+Epoch 08 | train acc (online) 0.8405 | val acc 0.8373 | test acc 0.8530 | 128s
+Epoch 09 | train acc (online) 0.8471 | val acc 0.8423 | test acc 0.8592 | 144s
+Epoch 10 | train acc (online) 0.8518 | val acc 0.8483 | test acc 0.8635 | 160s
+Epoch 11 | train acc (online) 0.8558 | val acc 0.8515 | test acc 0.8659 | 176s
+Epoch 12 | train acc (online) 0.8589 | val acc 0.8536 | test acc 0.8671 | 192s
+Epoch 13 | train acc (online) 0.8608 | val acc 0.8550 | test acc 0.8682 | 208s
+Epoch 14 | train acc (online) 0.8630 | val acc 0.8577 | test acc 0.8700 | 224s
+Epoch 15 | train acc (online) 0.8653 | val acc 0.8584 | test acc 0.8717 | 240s
+Saved threeq/results/mnist_compare/mnist/parity-no_post_gate/seed0/history.csv and threeq/results/mnist_compare/mnist/parity-no_post_gate/seed0/summary.json

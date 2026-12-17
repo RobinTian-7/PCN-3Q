@@ -1,0 +1,58 @@
+
+=== 784-500-10: 5 batches of 20 MNIST training images, float64 ===
+config                                  dW vs PDM  dOut vs PDM  argmax=PDM  dW vs clean  dOut vs clean
+as-is (no parity switch)                 6.71e-03     4.92e-01       0.835     6.71e-03       4.92e-01
++ schedule                               6.71e-03     4.91e-01       0.840     6.71e-03       4.91e-01
++ no_eb_gate                             6.71e-03     4.95e-01       0.835     6.71e-03       4.95e-01
++ sequential                             6.71e-03     4.97e-01       0.835     6.71e-03       4.97e-01
++ reset                                  6.71e-03     4.97e-01       0.835     6.71e-03       4.97e-01
++ refresh                                6.71e-03     4.97e-01       0.835     6.71e-03       4.97e-01
++ no_post_gate                           1.21e-03     5.88e-01       0.945     1.21e-03       5.88e-01
++ output_relu                            1.21e-03     3.35e-04       1.000     1.21e-03       3.35e-04
++ lr_ff_fb                               1.39e-17     1.11e-16       1.000     1.39e-17       1.11e-16
++ no_wb0                                 1.39e-17     1.11e-16       1.000     1.39e-17       1.11e-16
+all but schedule                         5.02e-10     9.76e-04       1.000     5.02e-10       9.76e-04
+all but no_eb_gate                       6.95e-05     6.79e-03       1.000     6.95e-05       6.79e-03
+all but sequential                       1.39e-17     1.37e-03       1.000     1.39e-17       1.37e-03
+all but reset                            5.45e-10     1.13e-08       1.000     5.45e-10       1.13e-08
+all but refresh                          1.01e-04     1.30e-03       0.990     1.01e-04       1.30e-03
+all but no_post_gate                     6.71e-03     1.75e-01       0.850     6.71e-03       1.75e-01
+all but output_relu                      1.39e-17     5.88e-01       0.945     1.39e-17       5.88e-01
+all but lr_ff_fb                         1.21e-03     3.35e-04       1.000     1.21e-03       3.35e-04
+all but no_wb0                           1.39e-17     1.11e-16       1.000     1.39e-17       1.11e-16
+all, but batch-sum with lr_ff/20, lr_fb/20   1.39e-17     1.11e-16       1.000     1.39e-17       1.11e-16
+all but sequential vs clean(sync)        1.39e-17     1.37e-03       1.000     1.39e-17       1.11e-16
+gating on (PDM gating), output ungated   1.68e-03     1.78e-02       0.940     1.68e-03       1.78e-02
+gating on + gate_output_post             1.39e-17     5.55e-17       1.000     1.39e-17       5.55e-17
+W_b(0) demo vs clean (both update it): max diff 1.39e-17
+clean vs PDM (reference): 1.11e-16; min weight movement 3.03e-04
+
+=== 784-500-256-10: 5 batches of 20 MNIST training images, float64 ===
+config                                  dW vs PDM  dOut vs PDM  argmax=PDM  dW vs clean  dOut vs clean
+as-is (no parity switch)                 6.73e-03     2.21e-01       0.785     6.73e-03       2.21e-01
++ schedule                               6.73e-03     2.19e-01       0.790     6.73e-03       2.19e-01
++ no_eb_gate                             6.73e-03     2.24e-01       0.780     6.73e-03       2.24e-01
++ sequential                             6.73e-03     2.26e-01       0.775     6.73e-03       2.26e-01
++ reset                                  6.73e-03     2.26e-01       0.775     6.73e-03       2.26e-01
++ refresh                                6.73e-03     2.26e-01       0.775     6.73e-03       2.26e-01
++ no_post_gate                           7.12e-04     2.61e-01       0.885     7.12e-04       2.61e-01
++ output_relu                            7.12e-04     5.41e-04       1.000     7.12e-04       5.41e-04
++ lr_ff_fb                               1.39e-17     5.55e-17       1.000     1.39e-17       5.55e-17
++ no_wb0                                 1.39e-17     5.55e-17       1.000     1.39e-17       5.55e-17
+all but schedule                         3.65e-08     5.46e-04       1.000     3.65e-08       5.46e-04
+all but no_eb_gate                       1.29e-04     6.22e-03       0.975     1.29e-04       6.22e-03
+all but sequential                       1.19e-07     1.47e-03       1.000     1.19e-07       1.47e-03
+all but reset                            4.20e-08     3.60e-07       1.000     4.20e-08       3.60e-07
+all but refresh                          5.47e-05     1.61e-04       1.000     5.47e-05       1.61e-04
+all but no_post_gate                     6.73e-03     6.09e-02       0.795     6.73e-03       6.09e-02
+all but output_relu                      1.39e-17     2.60e-01       0.885     1.39e-17       2.60e-01
+all but lr_ff_fb                         7.12e-04     5.41e-04       1.000     7.12e-04       5.41e-04
+all but no_wb0                           1.39e-17     5.55e-17       1.000     1.39e-17       5.55e-17
+all, but batch-sum with lr_ff/20, lr_fb/20   1.39e-17     5.55e-17       1.000     1.39e-17       5.55e-17
+all but sequential vs clean(sync)        1.19e-07     1.47e-03       1.000     1.39e-17       5.55e-17
+gating on (PDM gating), output ungated   2.33e-04     8.20e-04       1.000     2.33e-04       8.20e-04
+gating on + gate_output_post             1.39e-17     4.16e-17       1.000     1.39e-17       4.16e-17
+W_b(0) demo vs clean (both update it): max diff 1.39e-17
+clean vs PDM (reference): 5.55e-17; min weight movement 1.51e-04
+
+Saved threeq/results/mnist_compare/numeric_check.json

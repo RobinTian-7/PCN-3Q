@@ -1,0 +1,29 @@
+{
+  "task": "mnist_deep",
+  "method": "pcn_linear",
+  "label": "PCN linear",
+  "seed": 2,
+  "lr": 0.03,
+  "lr_source": "tuning.json",
+  "dims": [
+    784,
+    500,
+    256,
+    10
+  ],
+  "epochs": 12,
+  "batch_size": 20,
+  "lr_decay": 0.95,
+  "threads": 4,
+  "final_test_acc": 0.8389999866485596,
+  "final_train_acc": 0.8356000185012817,
+  "final_zero_ratio": 0.0,
+  "final_dead_ratio": 0.0,
+  "final_act_var": 0.08866773173213005,
+  "epochs_run": 12,
+  "diverged": false,
+  "time_s": 108.98,
+  "best_val_epoch": 5,
+  "best_val_acc": 0.8363999724388123,
+  "test_acc_at_best_val": 0.8400999903678894
+}

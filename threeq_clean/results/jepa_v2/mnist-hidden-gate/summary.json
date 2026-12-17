@@ -1,0 +1,593 @@
+{
+  "dims": [
+    784,
+    500,
+    10
+  ],
+  "epochs": 15,
+  "hidden_gating": true,
+  "hp_source": "threeq_clean/results/jepa_v2/mnist-tune/summary.json",
+  "summary": {
+    "baseline": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "final_test": {
+        "mean": 0.8734666705131531,
+        "std": 0.007573856316347636,
+        "per_seed": [
+          0.8687000274658203,
+          0.8822000026702881,
+          0.8694999814033508
+        ]
+      },
+      "test_at_best_val": {
+        "mean": 0.8733333349227905,
+        "std": 0.00770216360082944,
+        "per_seed": [
+          0.8683000206947327,
+          0.8822000026702881,
+          0.8694999814033508
+        ]
+      },
+      "best_val": {
+        "mean": 0.8623000184694926,
+        "std": 0.0061878904323507825,
+        "per_seed": [
+          0.8568000197410583,
+          0.8690000176429749,
+          0.8611000180244446
+        ]
+      },
+      "final_val": {
+        "mean": 0.8621333440144857,
+        "std": 0.0064127573629785386,
+        "per_seed": [
+          0.8562999963760376,
+          0.8690000176429749,
+          0.8611000180244446
+        ]
+      },
+      "train_acc": {
+        "mean": 0.8679333329200745,
+        "std": 0.003121047165804014,
+        "per_seed": [
+          0.8654599785804749,
+          0.8714399933815002,
+          0.8669000267982483
+        ]
+      },
+      "dead": {
+        "mean": 0.0,
+        "std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "zero": {
+        "mean": 0.7673175930976868,
+        "std": 0.005734756219846034,
+        "per_seed": [
+          0.7639498114585876,
+          0.7640637755393982,
+          0.7739391922950745
+        ]
+      },
+      "var": {
+        "mean": 0.0005793367357303699,
+        "std": 2.177096578303379e-05,
+        "per_seed": [
+          0.0005893527413718402,
+          0.0005942970747128129,
+          0.0005543603911064565
+        ]
+      },
+      "angle": {
+        "mean": 63.37792181173583,
+        "std": 0.23148583268276524,
+        "per_seed": [
+          63.51777448845129,
+          63.11072253467521,
+          63.505268412080994
+        ]
+      },
+      "sec": {
+        "mean": 81.16666666666667,
+        "std": 0.15275252316519375,
+        "per_seed": [
+          81.2,
+          81.3,
+          81.0
+        ]
+      }
+    },
+    "vicreg": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "final_test": {
+        "mean": 0.20286666850248972,
+        "std": 0.007076957342468589,
+        "per_seed": [
+          0.20669999718666077,
+          0.19470000267028809,
+          0.20720000565052032
+        ]
+      },
+      "test_at_best_val": {
+        "mean": 0.38583333293596905,
+        "std": 0.013271887189786837,
+        "per_seed": [
+          0.3749000132083893,
+          0.40059998631477356,
+          0.38199999928474426
+        ]
+      },
+      "best_val": {
+        "mean": 0.3952666719754537,
+        "std": 0.01179208904592941,
+        "per_seed": [
+          0.3871999979019165,
+          0.40880000591278076,
+          0.3898000121116638
+        ]
+      },
+      "final_val": {
+        "mean": 0.2197666714588801,
+        "std": 0.008764322961582457,
+        "per_seed": [
+          0.2257000058889389,
+          0.20970000326633453,
+          0.22390000522136688
+        ]
+      },
+      "train_acc": {
+        "mean": 0.21329999963442484,
+        "std": 0.006263130240275359,
+        "per_seed": [
+          0.2176399976015091,
+          0.20611999928951263,
+          0.2161400020122528
+        ]
+      },
+      "dead": {
+        "mean": 0.0,
+        "std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "zero": {
+        "mean": 0.9959126710891724,
+        "std": 9.170542156532263e-05,
+        "per_seed": [
+          0.9959918260574341,
+          0.995812177658081,
+          0.995934009552002
+        ]
+      },
+      "var": {
+        "mean": 0.0016792431706562638,
+        "std": 2.2911001166301208e-05,
+        "per_seed": [
+          0.0016642931150272489,
+          0.0017056202050298452,
+          0.0016678161919116974
+        ]
+      },
+      "angle": {
+        "mean": 79.96799823648186,
+        "std": 0.6219430431658478,
+        "per_seed": [
+          80.0360679017502,
+          80.553106391731,
+          79.31482041596436
+        ]
+      },
+      "sec": {
+        "mean": 126.6,
+        "std": 0.10000000000000142,
+        "per_seed": [
+          126.5,
+          126.6,
+          126.7
+        ]
+      }
+    },
+    "jepa": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "final_test": {
+        "mean": 0.2193999985853831,
+        "std": 0.006919535170045448,
+        "per_seed": [
+          0.22599999606609344,
+          0.21220000088214874,
+          0.2199999988079071
+        ]
+      },
+      "test_at_best_val": {
+        "mean": 0.4302999973297119,
+        "std": 0.01742785335710431,
+        "per_seed": [
+          0.4138999879360199,
+          0.44859999418258667,
+          0.4284000098705292
+        ]
+      },
+      "best_val": {
+        "mean": 0.437199999888738,
+        "std": 0.016597277024866533,
+        "per_seed": [
+          0.42500001192092896,
+          0.4560999870300293,
+          0.43050000071525574
+        ]
+      },
+      "final_val": {
+        "mean": 0.23853333294391632,
+        "std": 0.008755757012831633,
+        "per_seed": [
+          0.24639999866485596,
+          0.22910000383853912,
+          0.24009999632835388
+        ]
+      },
+      "train_acc": {
+        "mean": 0.23148666818936667,
+        "std": 0.007848629091300938,
+        "per_seed": [
+          0.23892000317573547,
+          0.22327999770641327,
+          0.23226000368595123
+        ]
+      },
+      "dead": {
+        "mean": 0.0,
+        "std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "zero": {
+        "mean": 0.9951440691947937,
+        "std": 0.0001260489146116705,
+        "per_seed": [
+          0.9952508211135864,
+          0.9950050115585327,
+          0.995176374912262
+        ]
+      },
+      "var": {
+        "mean": 0.002378377364948392,
+        "std": 6.887992407307177e-05,
+        "per_seed": [
+          0.0023147878237068653,
+          0.0024515450932085514,
+          0.002368799177929759
+        ]
+      },
+      "angle": {
+        "mean": 79.08108678910709,
+        "std": 0.539983199641551,
+        "per_seed": [
+          79.02532284799338,
+          79.6467881001945,
+          78.57114941913338
+        ]
+      },
+      "sec": {
+        "mean": 161.33333333333331,
+        "std": 0.2309401076758536,
+        "per_seed": [
+          161.2,
+          161.6,
+          161.2
+        ]
+      }
+    }
+  },
+  "runs": [
+    {
+      "method": "baseline",
+      "seed": 0,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.003,
+        "reg_decay": false,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.8562999963760376,
+      "best_val": 0.8568000197410583,
+      "best_val_epoch": 14,
+      "sec": 81.2,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate/mnist_baseline_s0.csv",
+      "final_test": 0.8687000274658203,
+      "test_at_best_val": 0.8683000206947327,
+      "train_acc": 0.8654599785804749,
+      "dead": 0.0,
+      "zero": 0.7639498114585876,
+      "var": 0.0005893527413718402,
+      "angle": 63.51777448845129
+    },
+    {
+      "method": "baseline",
+      "seed": 1,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.003,
+        "reg_decay": false,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.8690000176429749,
+      "best_val": 0.8690000176429749,
+      "best_val_epoch": 15,
+      "sec": 81.3,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate/mnist_baseline_s1.csv",
+      "final_test": 0.8822000026702881,
+      "test_at_best_val": 0.8822000026702881,
+      "train_acc": 0.8714399933815002,
+      "dead": 0.0,
+      "zero": 0.7640637755393982,
+      "var": 0.0005942970747128129,
+      "angle": 63.11072253467521
+    },
+    {
+      "method": "baseline",
+      "seed": 2,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.003,
+        "reg_decay": false,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.8611000180244446,
+      "best_val": 0.8611000180244446,
+      "best_val_epoch": 15,
+      "sec": 81.0,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate/mnist_baseline_s2.csv",
+      "final_test": 0.8694999814033508,
+      "test_at_best_val": 0.8694999814033508,
+      "train_acc": 0.8669000267982483,
+      "dead": 0.0,
+      "zero": 0.7739391922950745,
+      "var": 0.0005543603911064565,
+      "angle": 63.505268412080994
+    },
+    {
+      "method": "vicreg",
+      "seed": 0,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.2257000058889389,
+      "best_val": 0.3871999979019165,
+      "best_val_epoch": 1,
+      "sec": 126.5,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate/mnist_vicreg_s0.csv",
+      "final_test": 0.20669999718666077,
+      "test_at_best_val": 0.3749000132083893,
+      "train_acc": 0.2176399976015091,
+      "dead": 0.0,
+      "zero": 0.9959918260574341,
+      "var": 0.0016642931150272489,
+      "angle": 80.0360679017502
+    },
+    {
+      "method": "vicreg",
+      "seed": 1,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.20970000326633453,
+      "best_val": 0.40880000591278076,
+      "best_val_epoch": 1,
+      "sec": 126.6,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate/mnist_vicreg_s1.csv",
+      "final_test": 0.19470000267028809,
+      "test_at_best_val": 0.40059998631477356,
+      "train_acc": 0.20611999928951263,
+      "dead": 0.0,
+      "zero": 0.995812177658081,
+      "var": 0.0017056202050298452,
+      "angle": 80.553106391731
+    },
+    {
+      "method": "vicreg",
+      "seed": 2,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.22390000522136688,
+      "best_val": 0.3898000121116638,
+      "best_val_epoch": 1,
+      "sec": 126.7,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate/mnist_vicreg_s2.csv",
+      "final_test": 0.20720000565052032,
+      "test_at_best_val": 0.38199999928474426,
+      "train_acc": 0.2161400020122528,
+      "dead": 0.0,
+      "zero": 0.995934009552002,
+      "var": 0.0016678161919116974,
+      "angle": 79.31482041596436
+    },
+    {
+      "method": "jepa",
+      "seed": 0,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.24639999866485596,
+      "best_val": 0.42500001192092896,
+      "best_val_epoch": 1,
+      "sec": 161.2,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate/mnist_jepa_s0.csv",
+      "final_test": 0.22599999606609344,
+      "test_at_best_val": 0.4138999879360199,
+      "train_acc": 0.23892000317573547,
+      "dead": 0.0,
+      "zero": 0.9952508211135864,
+      "var": 0.0023147878237068653,
+      "angle": 79.02532284799338
+    },
+    {
+      "method": "jepa",
+      "seed": 1,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.22910000383853912,
+      "best_val": 0.4560999870300293,
+      "best_val_epoch": 1,
+      "sec": 161.6,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate/mnist_jepa_s1.csv",
+      "final_test": 0.21220000088214874,
+      "test_at_best_val": 0.44859999418258667,
+      "train_acc": 0.22327999770641327,
+      "dead": 0.0,
+      "zero": 0.9950050115585327,
+      "var": 0.0024515450932085514,
+      "angle": 79.6467881001945
+    },
+    {
+      "method": "jepa",
+      "seed": 2,
+      "tag": "mnist",
+      "hp": {
+        "lam_var": 1.0,
+        "lam_cov": 0.1,
+        "target_std": 0.25,
+        "reg_lr": 0.001,
+        "reg_decay": true,
+        "augment": "mask",
+        "aug_strength": 0.25,
+        "ema_decay": 0.99,
+        "predictor_lr": 0.05,
+        "w_pred": 1.0,
+        "sig_std": 0.25,
+        "sig_center": true,
+        "sig_reg_lr": 0.003
+      },
+      "final_val": 0.24009999632835388,
+      "best_val": 0.43050000071525574,
+      "best_val_epoch": 1,
+      "sec": 161.2,
+      "csv": "threeq_clean/results/jepa_v2/mnist-hidden-gate/mnist_jepa_s2.csv",
+      "final_test": 0.2199999988079071,
+      "test_at_best_val": 0.4284000098705292,
+      "train_acc": 0.23226000368595123,
+      "dead": 0.0,
+      "zero": 0.995176374912262,
+      "var": 0.002368799177929759,
+      "angle": 78.57114941913338
+    }
+  ]
+}

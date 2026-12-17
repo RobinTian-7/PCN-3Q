@@ -1,0 +1,14 @@
+12 runs, 12 to do, 4 workers x 2 threads
+[ok] threeq/results/mnist_compare/mnist/as_is/seed0
+[ok] threeq/results/mnist_compare/mnist/as_is/seed2
+[ok] threeq/results/mnist_compare/mnist/as_is/seed1
+[ok] threeq/results/mnist_compare/mnist_deep/as_is/seed0
+[ok] threeq/results/mnist_compare/mnist/parity_all/seed0
+[ok] threeq/results/mnist_compare/mnist/parity_all/seed1
+[ok] threeq/results/mnist_compare/mnist_deep/as_is/seed2
+[ok] threeq/results/mnist_compare/mnist_deep/as_is/seed1
+[ok] threeq/results/mnist_compare/mnist/parity_all/seed2
+[ok] threeq/results/mnist_compare/mnist_deep/parity_all/seed0
+[ok] threeq/results/mnist_compare/mnist_deep/parity_all/seed1
+[ok] threeq/results/mnist_compare/mnist_deep/parity_all/seed2
+done: 12/12 ok

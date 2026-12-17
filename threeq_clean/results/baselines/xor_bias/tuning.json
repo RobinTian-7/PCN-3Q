@@ -1,0 +1,580 @@
+{
+  "bp_sgd": {
+    "chosen_lr": 0.3,
+    "at_grid_edge": false,
+    "n_values_tried": 5,
+    "criterion": "mean final train acc, then train MSE, over seeds (XOR has no held-out data)",
+    "tune_epochs": 300,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.01,
+        "val_acc": 1.0,
+        "val_mse": 0.03404898724208275,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.09
+      },
+      {
+        "lr": 0.03,
+        "val_acc": 1.0,
+        "val_mse": 0.00012352806394725727,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.09
+      },
+      {
+        "lr": 0.1,
+        "val_acc": 1.0,
+        "val_mse": 2.7629750339504727e-13,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.09
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 1.0,
+        "val_mse": 7.401486830834377e-17,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.09
+      },
+      {
+        "lr": 0.9,
+        "val_acc": 1.0,
+        "val_mse": 8.010721715597431e-14,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.09
+      }
+    ]
+  },
+  "pcn_linear": {
+    "chosen_lr": 0.9,
+    "at_grid_edge": false,
+    "n_values_tried": 6,
+    "criterion": "mean final train acc, then train MSE, over seeds (XOR has no held-out data)",
+    "tune_epochs": 300,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.01,
+        "val_acc": 0.5,
+        "val_mse": 0.2514774600664775,
+        "val_acc_per_seed": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "diverged": false,
+        "time_s": 0.21
+      },
+      {
+        "lr": 0.03,
+        "val_acc": 0.5,
+        "val_mse": 0.25003743171691895,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": false,
+        "time_s": 0.21
+      },
+      {
+        "lr": 0.1,
+        "val_acc": 0.5,
+        "val_mse": 0.2500089208285014,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": false,
+        "time_s": 0.21
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 0.5,
+        "val_mse": 0.25000134110450745,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": false,
+        "time_s": 0.21
+      },
+      {
+        "lr": 0.9,
+        "val_acc": 0.5,
+        "val_mse": 0.25000010927518207,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": false,
+        "time_s": 0.21
+      },
+      {
+        "lr": 2.7,
+        "val_acc": 0.5,
+        "val_mse": Infinity,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": true,
+        "time_s": 0.0
+      }
+    ]
+  },
+  "pcn_relu": {
+    "chosen_lr": 0.9,
+    "at_grid_edge": false,
+    "n_values_tried": 6,
+    "criterion": "mean final train acc, then train MSE, over seeds (XOR has no held-out data)",
+    "tune_epochs": 300,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.01,
+        "val_acc": 0.9166666666666666,
+        "val_mse": 0.07794365535179774,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          0.75
+        ],
+        "diverged": false,
+        "time_s": 0.27
+      },
+      {
+        "lr": 0.03,
+        "val_acc": 1.0,
+        "val_mse": 0.0017773376700157921,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.31
+      },
+      {
+        "lr": 0.1,
+        "val_acc": 1.0,
+        "val_mse": 8.010371699285201e-09,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.33
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 1.0,
+        "val_mse": 1.3100631690576847e-14,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.33
+      },
+      {
+        "lr": 0.9,
+        "val_acc": 1.0,
+        "val_mse": 6.106226635438361e-16,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.35
+      },
+      {
+        "lr": 2.7,
+        "val_acc": 0.5,
+        "val_mse": Infinity,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": true,
+        "time_s": 0.09
+      }
+    ]
+  },
+  "pcn_tanh": {
+    "chosen_lr": 0.9,
+    "at_grid_edge": false,
+    "n_values_tried": 6,
+    "criterion": "mean final train acc, then train MSE, over seeds (XOR has no held-out data)",
+    "tune_epochs": 300,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.01,
+        "val_acc": 0.75,
+        "val_mse": 0.23511333266894022,
+        "val_acc_per_seed": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "diverged": false,
+        "time_s": 0.31
+      },
+      {
+        "lr": 0.03,
+        "val_acc": 1.0,
+        "val_mse": 0.19867746035257974,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.3
+      },
+      {
+        "lr": 0.1,
+        "val_acc": 1.0,
+        "val_mse": 0.08401590089003245,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.29
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 1.0,
+        "val_mse": 0.0010487759395800822,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.29
+      },
+      {
+        "lr": 0.9,
+        "val_acc": 1.0,
+        "val_mse": 3.527098058064837e-11,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.27
+      },
+      {
+        "lr": 2.7,
+        "val_acc": 0.5,
+        "val_mse": Infinity,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": true,
+        "time_s": 0.03
+      }
+    ]
+  },
+  "3q_linear": {
+    "chosen_lr": 3.0,
+    "at_grid_edge": false,
+    "n_values_tried": 5,
+    "criterion": "mean final train acc, then train MSE, over seeds (XOR has no held-out data)",
+    "tune_epochs": 300,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.1,
+        "val_acc": 0.3333333333333333,
+        "val_mse": 0.2512037456035614,
+        "val_acc_per_seed": [
+          0.25,
+          0.5,
+          0.25
+        ],
+        "diverged": false,
+        "time_s": 0.89
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 0.5,
+        "val_mse": 0.250081866979599,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": false,
+        "time_s": 0.82
+      },
+      {
+        "lr": 1.0,
+        "val_acc": 0.5,
+        "val_mse": 0.2500001589457194,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": false,
+        "time_s": 0.91
+      },
+      {
+        "lr": 3.0,
+        "val_acc": 0.5,
+        "val_mse": 0.25,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": false,
+        "time_s": 0.87
+      },
+      {
+        "lr": 9.0,
+        "val_acc": 0.5,
+        "val_mse": 0.25,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": false,
+        "time_s": 0.87
+      }
+    ]
+  },
+  "3q_relu": {
+    "chosen_lr": 9.0,
+    "at_grid_edge": false,
+    "n_values_tried": 6,
+    "criterion": "mean final train acc, then train MSE, over seeds (XOR has no held-out data)",
+    "tune_epochs": 300,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.1,
+        "val_acc": 0.5833333333333334,
+        "val_mse": 0.2166108787059784,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.75
+        ],
+        "diverged": false,
+        "time_s": 0.91
+      },
+      {
+        "lr": 0.3,
+        "val_acc": 0.75,
+        "val_mse": 0.1803821623325348,
+        "val_acc_per_seed": [
+          1.0,
+          0.5,
+          0.75
+        ],
+        "diverged": false,
+        "time_s": 1.08
+      },
+      {
+        "lr": 1.0,
+        "val_acc": 0.75,
+        "val_mse": 0.17898828287919363,
+        "val_acc_per_seed": [
+          1.0,
+          0.5,
+          0.75
+        ],
+        "diverged": false,
+        "time_s": 0.91
+      },
+      {
+        "lr": 3.0,
+        "val_acc": 0.8333333333333334,
+        "val_mse": 0.22609775804448873,
+        "val_acc_per_seed": [
+          1.0,
+          0.75,
+          0.75
+        ],
+        "diverged": false,
+        "time_s": 0.89
+      },
+      {
+        "lr": 9.0,
+        "val_acc": 0.9166666666666666,
+        "val_mse": 0.058611118055316457,
+        "val_acc_per_seed": [
+          1.0,
+          0.75,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.89
+      },
+      {
+        "lr": 27.0,
+        "val_acc": 0.5,
+        "val_mse": Infinity,
+        "val_acc_per_seed": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "diverged": true,
+        "time_s": 0.03
+      }
+    ]
+  },
+  "bp_adam_ce": {
+    "chosen_lr": 0.09,
+    "at_grid_edge": true,
+    "n_values_tried": 6,
+    "criterion": "mean final train acc, then train MSE, over seeds (XOR has no held-out data)",
+    "tune_epochs": 300,
+    "tune_seeds": [
+      42,
+      0,
+      1
+    ],
+    "grid": [
+      {
+        "lr": 0.0003,
+        "val_acc": 0.8333333333333334,
+        "val_mse": 0.21406020720799765,
+        "val_acc_per_seed": [
+          0.5,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.15
+      },
+      {
+        "lr": 0.001,
+        "val_acc": 1.0,
+        "val_mse": 0.09173553436994553,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.15
+      },
+      {
+        "lr": 0.003,
+        "val_acc": 1.0,
+        "val_mse": 0.0014022435061633587,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.15
+      },
+      {
+        "lr": 0.01,
+        "val_acc": 1.0,
+        "val_mse": 6.0587027140475884e-06,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.15
+      },
+      {
+        "lr": 0.03,
+        "val_acc": 1.0,
+        "val_mse": 8.973816060612687e-08,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.15
+      },
+      {
+        "lr": 0.09,
+        "val_acc": 1.0,
+        "val_mse": 1.9883517055063749e-10,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "diverged": false,
+        "time_s": 0.15
+      }
+    ]
+  }
+}

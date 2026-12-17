@@ -1,0 +1,29 @@
+{
+  "task": "mnist_deep",
+  "method": "bp_adam_ce",
+  "label": "BP (Adam, CE, bias) [reference]",
+  "seed": 1,
+  "lr": 0.001,
+  "lr_source": "tuning.json",
+  "dims": [
+    784,
+    500,
+    256,
+    10
+  ],
+  "epochs": 12,
+  "batch_size": 20,
+  "lr_decay": 0.95,
+  "threads": 4,
+  "final_test_acc": 0.9800000190734863,
+  "final_train_acc": 0.9981200098991394,
+  "final_zero_ratio": 0.7676921784877777,
+  "final_dead_ratio": 0.039906248450279236,
+  "final_act_var": 2.168494403362274,
+  "epochs_run": 12,
+  "diverged": false,
+  "time_s": 35.19,
+  "best_val_epoch": 11,
+  "best_val_acc": 0.9817000031471252,
+  "test_acc_at_best_val": 0.982699990272522
+}

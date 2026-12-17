@@ -60,6 +60,21 @@ class ThreeQPredictiveDemo(nn.Module):
         barlow_enabled=None,
         barlow_lr=0.0,
         barlow_lam=0.005,
+        # ---- Opt-in parity switches (defaults keep the original behaviour). Each one
+        # switches a single difference to the official PDM / threeq_clean behaviour.
+        x_lr_rule="constant",
+        x_lr_stop=0.02,
+        x_lr_decay_multiplier=0.01,
+        is_eb_gated_by_u_in_increment=True,
+        is_output_x_gated_by_u=False,
+        reset_before_learn=False,
+        refresh_vs_before_update_ws=False,
+        mean_dw=False,
+        ws_lr_ff=None,
+        ws_lr_fb=None,
+        update_input_feedback=True,
+        is_output_post_gated_by_post_x=False,
+        weight_init="default",
     ):
         super().__init__()
         if len(dims) < 2:
@@ -117,6 +132,26 @@ class ThreeQPredictiveDemo(nn.Module):
         if self.barlow_lam < 0.0:
             raise ValueError("barlow_lam must be >= 0.")
 
+        if x_lr_rule not in ["constant", "divide_by_loop_index", "divide_by_slow_loop_index"]:
+            raise ValueError(f"Unknown x_lr_rule: {x_lr_rule!r}.")
+        self.x_lr_rule = x_lr_rule
+        self.x_lr_stop = float(x_lr_stop)
+        self.x_lr_decay_multiplier = float(x_lr_decay_multiplier)
+        self._relax_step = 0
+        self.is_eb_gated_by_u_in_increment = bool(is_eb_gated_by_u_in_increment)
+        self.is_output_x_gated_by_u = bool(is_output_x_gated_by_u)
+        self.reset_before_learn = bool(reset_before_learn)
+        self.refresh_vs_before_update_ws = bool(refresh_vs_before_update_ws)
+        self.mean_dw = bool(mean_dw)
+        self.ws_lr_ff = None if ws_lr_ff is None else float(ws_lr_ff)
+        self.ws_lr_fb = None if ws_lr_fb is None else float(ws_lr_fb)
+        self.ws_lr_scale = 1.0  # per-epoch weight-lr decay factor, set by the training loop
+        self.update_input_feedback = bool(update_input_feedback)
+        self.is_output_post_gated_by_post_x = bool(is_output_post_gated_by_post_x)
+        if weight_init not in ["default", "xavier_uniform"]:
+            raise ValueError("weight_init must be 'default' or 'xavier_uniform'.")
+        self.weight_init = weight_init
+
         torch.manual_seed(seed)
 
         self.forward_layers = nn.ModuleList(
@@ -125,6 +160,11 @@ class ThreeQPredictiveDemo(nn.Module):
         self.backward_layers = nn.ModuleList(
             [nn.Linear(self.dims[l + 1], self.dims[l], bias=False) for l in range(self.num_layers - 1)]
         )
+        if self.weight_init == "xavier_uniform":
+            # Official PDM initialisation for both W_ff and W_fb.
+            with torch.no_grad():
+                for layer in list(self.forward_layers) + list(self.backward_layers):
+                    nn.init.xavier_uniform_(layer.weight)
         self.to(self.device)
 
         self.xs = [torch.zeros(self.batch_size, d, device=self.device) for d in self.dims]
@@ -158,6 +198,16 @@ class ThreeQPredictiveDemo(nn.Module):
         if is_include_first_layer:
             ls.append(0)
         return sorted(ls)
+
+    def _neural_lr(self) -> float:
+        """Step size of the increment update at the current relaxation step (PDM schedules)."""
+        start = self.increment_when_update_u_with_increment
+        if self.x_lr_rule == "constant":
+            return start
+        step = self._relax_step
+        if self.x_lr_rule == "divide_by_loop_index":
+            return max(start / (step + 1), self.x_lr_stop)
+        return max(start / (step * self.x_lr_decay_multiplier + 1), self.x_lr_stop)
 
     @torch.no_grad()
     def reset_us_xs(self):
@@ -213,9 +263,10 @@ class ThreeQPredictiveDemo(nn.Module):
         else:
             ef = self.vf_coeff * (u - vf)
             eb = self.vb_coeff * (u - vb)
-            new_u = u + self.increment_when_update_u_with_increment * (
+            eb_gate = gate(u) if self.is_eb_gated_by_u_in_increment else 1.0
+            new_u = u + self._neural_lr() * (
                 (-ef if "f" in from_vs else 0.0)
-                - (gate(u) * eb if "b" in from_vs else 0.0)
+                - (eb_gate * eb if "b" in from_vs else 0.0)
             )
 
         self.us[l] = new_u
@@ -234,6 +285,9 @@ class ThreeQPredictiveDemo(nn.Module):
             update_x_kwargs = dict(kwargs)
             if l == self.num_layers - 1:
                 update_x_kwargs["from_vs"] = ("f",)
+                if self.is_output_x_gated_by_u:
+                    # PDM applies the activation to the output layer as well.
+                    update_x_kwargs["is_x_gated_by_u"] = True
             elif l == 0:
                 update_x_kwargs["from_vs"] = ("b",)
             else:
@@ -244,8 +298,16 @@ class ThreeQPredictiveDemo(nn.Module):
     @torch.no_grad()
     def _update_w(self, w: torch.Tensor, pre: torch.Tensor, post: torch.Tensor, w_lr: float):
         dw = get_dw(pre, post)
+        if self.mean_dw:
+            dw = dw / pre.shape[0]
         w.add_(dw * w_lr)
         return dw
+
+    def _effective_ws_lr(self, direction: str) -> float:
+        base = self.ws_lr_ff if direction == "ff" else self.ws_lr_fb
+        if base is None:
+            base = self.ws_lr
+        return base * self.ws_lr_scale
 
     @torch.no_grad()
     def _barlow_decorr_signal(self, z: torch.Tensor) -> torch.Tensor:
@@ -288,8 +350,11 @@ class ThreeQPredictiveDemo(nn.Module):
                     post = post * gate(post_x)
                 if self.is_post_gated_by_post_v:
                     post = post * gate(post_v)
+            elif self.is_post_gated_by_post_x and self.is_output_post_gated_by_post_x:
+                # PDM use_gating=True also gates the output layer by f'(x_L).
+                post = post * gate(post_x)
 
-            self._update_w(w=w, pre=pre, post=post, w_lr=self.ws_lr)
+            self._update_w(w=w, pre=pre, post=post, w_lr=self._effective_ws_lr("ff"))
 
             # Barlow Twins decorrelation: only on hidden-layer post activations.
             if self.barlow_enabled and l < self.num_layers - 2:
@@ -297,6 +362,9 @@ class ThreeQPredictiveDemo(nn.Module):
                 self._update_w(w=w, pre=pre, post=barlow_post, w_lr=self.barlow_lr)
 
         for l in range(1, self.num_layers):
+            if l == 1 and not self.update_input_feedback:
+                # PDM never updates W_b(0) (x1 -> prediction of the clamped input).
+                continue
             w = self.backward_layers[l - 1].weight.data
             pre = self.xs[l]
             post_u = self.us[l - 1]
@@ -317,7 +385,7 @@ class ThreeQPredictiveDemo(nn.Module):
                 if self.is_post_gated_by_post_v:
                     post = post * gate(post_v)
 
-            self._update_w(w=w, pre=pre, post=post, w_lr=self.ws_lr)
+            self._update_w(w=w, pre=pre, post=post, w_lr=self._effective_ws_lr("fb"))
 
     @torch.no_grad()
     def predict(self, inputs: torch.Tensor) -> torch.Tensor:
@@ -327,7 +395,8 @@ class ThreeQPredictiveDemo(nn.Module):
         self.xs[0].copy_(inputs)
 
         for _ in range(self.num_predict_iterations):
-            for _ in range(self.num_inference_iterations):
+            for it in range(self.num_inference_iterations):
+                self._relax_step = it
                 if self.update_xs_scheme == "all_at_once":
                     self.update_vs()
                     self.update_xs(is_include_last_layer=True)
@@ -345,11 +414,15 @@ class ThreeQPredictiveDemo(nn.Module):
         inputs = self._ensure_batch(inputs)
         targets = self._ensure_batch(targets)
         self._ensure_capacity(inputs.size(0))
+        if self.reset_before_learn:
+            # PDM starts every clamped relaxation from zero hidden states.
+            self.reset_us_xs()
         self.xs[0].copy_(inputs)
         self.xs[-1].copy_(targets)
 
         for _ in range(self.num_learn_iterations):
-            for _ in range(self.num_inference_iterations):
+            for it in range(self.num_inference_iterations):
+                self._relax_step = it
                 if self.update_xs_scheme == "all_at_once":
                     self.update_vs()
                     self.update_xs(
@@ -364,6 +437,9 @@ class ThreeQPredictiveDemo(nn.Module):
                             is_update_u_gated_by_its_initial_value=self.is_update_u_gated_by_its_initial_value_when_learn,
                         )
             for _ in range(self.num_update_ws_iterations_in_learn_iterations):
+                if self.refresh_vs_before_update_ws:
+                    # Errors from the final relaxed state, as in PDM (no stale v_f / v_b).
+                    self.update_vs()
                 self.update_ws()
 
     @torch.no_grad()
@@ -522,6 +598,40 @@ def build_two_moons_datasets(train_size: int, test_size: int, seed: int, noise: 
     return train_dataset, test_dataset, x_train.shape[1], y_train.shape[1], meta
 
 
+def build_mnist_datasets(data_dir=None, n_val: int = 10000, val_split_seed: int = 0):
+    """MNIST flattened to [0, 1], official PDM split: 60k train -> 50k train / 10k val
+    (randperm with a fixed generator seed 0, same as torch.utils.data.random_split), plus
+    the 10k test set. Targets are one-hot."""
+    try:
+        import torchvision
+    except ImportError as e:
+        raise RuntimeError("Missing dependency: torchvision is required for MNIST.") from e
+
+    if data_dir is None:
+        repo_root = Path(__file__).resolve().parents[1]
+        data_dir = str(repo_root / "data")
+
+    train_full = torchvision.datasets.MNIST(data_dir, train=True, download=True)
+    test_set = torchvision.datasets.MNIST(data_dir, train=False, download=True)
+    x_train_full = train_full.data.reshape(-1, 784).float() / 255.0
+    y_train_full = train_full.targets.long()
+    x_test = test_set.data.reshape(-1, 784).float() / 255.0
+    y_test = test_set.targets.long()
+
+    perm = torch.randperm(x_train_full.size(0), generator=torch.Generator().manual_seed(val_split_seed))
+    n_train = x_train_full.size(0) - n_val
+    train_idx, val_idx = perm[:n_train], perm[n_train:]
+
+    def one_hot(y):
+        return torch.nn.functional.one_hot(y, num_classes=10).float()
+
+    train_dataset = TensorDataset(x_train_full[train_idx], one_hot(y_train_full[train_idx]))
+    val_dataset = TensorDataset(x_train_full[val_idx], one_hot(y_train_full[val_idx]))
+    test_dataset = TensorDataset(x_test, one_hot(y_test))
+    meta = {"n_train": int(n_train), "n_val": int(n_val), "n_test": int(x_test.size(0))}
+    return train_dataset, val_dataset, test_dataset, 784, 10, meta
+
+
 def _resolve_dataset_name(args) -> str:
     raw_name = getattr(args, "dataset", None)
     is_legacy_parttern = raw_name is None
@@ -535,13 +645,14 @@ def _resolve_dataset_name(args) -> str:
         "xor": "xor",
         "two_moon": "two_moons",
         "two_moons": "two_moons",
+        "mnist": "mnist",
     }
     if name in aliases:
         return aliases[name]
     if is_legacy_parttern and name != "demo":
         return "housing"
     raise ValueError(
-        f"Unknown dataset '{raw_name}'. Use one of: demo, housing, xor, two_moon."
+        f"Unknown dataset '{raw_name}'. Use one of: demo, housing, xor, two_moon, mnist."
     )
 
 
@@ -564,6 +675,21 @@ def _maybe_apply_dataset_defaults(args, dataset_name: str):
         if np.isclose(args.ws_lr, 0.05):
             args.ws_lr = 0.003
             adjusted.append("ws_lr=0.003")
+    elif dataset_name == "mnist":
+        # Official PDM MNIST settings: 15 epochs, batch 20, 20 relaxation steps,
+        # lr_ff 0.005 as a batch-mean rate (= 0.005 / batch as this demo's batch-sum rate).
+        if args.epochs == 50:
+            args.epochs = 15
+            adjusted.append("epochs=15")
+        if args.batch_size == 1:
+            args.batch_size = 20
+            adjusted.append("batch_size=20")
+        if args.num_inference_iterations == 100:
+            args.num_inference_iterations = 20
+            adjusted.append("num_inference_iterations=20")
+        if np.isclose(args.ws_lr, 0.05):
+            args.ws_lr = 0.005 if args.mean_dw else 0.005 / args.batch_size
+            adjusted.append(f"ws_lr={args.ws_lr:g}")
 
     if adjusted:
         print(f"Adjusted defaults for {dataset_name}: {', '.join(adjusted)}")
@@ -582,6 +708,10 @@ def _maybe_adjust_dims(args, input_dim: int, output_dim: int, dataset_name: str 
         return
     if dataset_name == "two_moons" and list(args.dims) == [8, 16, 1]:
         args.dims = [2, 8, 2]
+        print(f"Adjusted --dims to dataset-tuned default: {args.dims}")
+        return
+    if dataset_name == "mnist" and list(args.dims) == [8, 16, 1]:
+        args.dims = [784, 500, 10]
         print(f"Adjusted --dims to dataset-tuned default: {args.dims}")
         return
 
@@ -1084,6 +1214,136 @@ def train_epoch(args, dataset_bundle):
     return model
 
 
+def build_model_from_args(args, device: str, task_type: str = "classification"):
+    """ThreeQPredictiveDemo with the original options plus the opt-in parity switches."""
+    return ThreeQPredictiveDemo(
+        dims=args.dims,
+        batch_size=args.batch_size,
+        device=device,
+        seed=args.seed,
+        ws_lr=args.ws_lr,
+        vf_coeff=args.vf_coeff,
+        num_inference_iterations=args.num_inference_iterations,
+        num_predict_iterations=args.num_predict_iterations,
+        num_learn_iterations=args.num_learn_iterations,
+        num_update_ws_iterations_in_predict_iterations=args.update_ws_in_predict,
+        num_update_ws_iterations_in_learn_iterations=args.update_ws_in_learn,
+        update_u_with=_resolve_update_u_with(args.update_u_with, task_type=task_type),
+        update_xs_scheme=args.update_xs_scheme,
+        is_x_gated_by_u=(not args.no_x_gate),
+        is_post_gated_by_post_x=(not args.no_post_gate),
+        increment_when_update_u_with_increment=args.x_lr,
+        x_lr_rule=args.x_lr_rule,
+        x_lr_stop=args.x_lr_stop,
+        x_lr_decay_multiplier=args.x_lr_decay_multiplier,
+        is_eb_gated_by_u_in_increment=(not args.no_eb_gate),
+        is_output_x_gated_by_u=args.output_relu,
+        reset_before_learn=args.reset_before_learn,
+        refresh_vs_before_update_ws=args.refresh_vs,
+        mean_dw=args.mean_dw,
+        ws_lr_ff=args.ws_lr_ff,
+        ws_lr_fb=args.ws_lr_fb,
+        update_input_feedback=(not args.no_input_feedback_update),
+        is_output_post_gated_by_post_x=args.gate_output_post,
+        weight_init=args.weight_init,
+        barlow_enabled=getattr(args, "barlow_enabled", None),
+        barlow_lr=getattr(args, "barlow_lr", 0.0),
+        barlow_lam=getattr(args, "barlow_lam", 0.005),
+    )
+
+
+def train_mnist(args, dataset_bundle):
+    """MNIST training at the official PDM scale: per-epoch weight-lr decay, train (online,
+    measured by predict() right before learn() as in train_one_epoch), val and test
+    accuracy per epoch, CSV + JSON output. Batch order uses a generator seeded with
+    --seed, like threeq_clean/train.py, so runs see the same batches as threeq_clean."""
+    import csv
+    import json
+    import time
+
+    device = "cpu" if args.device == "auto" else args.device
+    task_type = dataset_bundle["task_type"]
+    model = build_model_from_args(args, device, task_type=task_type)
+    print(f"Using device: {device} | dims={model.dims} | update_u_with={model.update_u_with}")
+
+    train_dataset = dataset_bundle["train_dataset"]
+    if getattr(args, "shuffle_train_labels", False):
+        # Sanity check only: break the image-label pairing of the training set.
+        x_tr, y_tr = train_dataset.tensors
+        perm = torch.randperm(y_tr.size(0), generator=torch.Generator().manual_seed(args.seed + 12345))
+        train_dataset = TensorDataset(x_tr, y_tr[perm])
+        print("Training labels shuffled (sanity check)")
+    loader_gen = torch.Generator().manual_seed(args.seed)
+    train_loader = DataLoader(train_dataset, batch_size=args.batch_size, shuffle=True, generator=loader_gen)
+    val_loader = DataLoader(dataset_bundle["val_dataset"], batch_size=args.eval_batch_size, shuffle=False)
+    test_loader = DataLoader(dataset_bundle["test_dataset"], batch_size=args.eval_batch_size, shuffle=False)
+
+    history = []
+    t0 = time.perf_counter()
+
+    def record(epoch, train_metrics):
+        val_m = evaluate(val_loader, model, task_type=task_type)
+        test_m = evaluate(test_loader, model, task_type=task_type)
+        row = {
+            "epoch": epoch,
+            "lr_scale": model.ws_lr_scale,
+            "train_loss_online": train_metrics.get("loss", float("nan")),
+            "train_acc_online": train_metrics.get("accuracy", float("nan")),
+            "val_loss": val_m["loss"],
+            "val_acc": val_m["accuracy"],
+            "test_loss": test_m["loss"],
+            "test_acc": test_m["accuracy"],
+            "elapsed_sec": time.perf_counter() - t0,
+            "max_abs_weight": max(
+                float(layer.weight.abs().max().item())
+                for layer in list(model.forward_layers) + list(model.backward_layers)
+            ),
+        }
+        history.append(row)
+        print(
+            f"Epoch {epoch:02d} | train acc (online) {row['train_acc_online']:.4f} | "
+            f"val acc {row['val_acc']:.4f} | test acc {row['test_acc']:.4f} | {row['elapsed_sec']:.0f}s",
+            flush=True,
+        )
+
+    record(0, {})
+    for epoch in range(1, args.epochs + 1):
+        model.ws_lr_scale = args.ws_lr_decay ** (epoch - 1)
+        train_metrics = train_one_epoch(train_loader, model, task_type=task_type)
+        record(epoch, train_metrics)
+
+    best = max(history[1:], key=lambda r: r["val_acc"]) if len(history) > 1 else history[0]
+    summary = {
+        "dataset": "mnist",
+        "dims": list(model.dims),
+        "seed": args.seed,
+        "epochs": args.epochs,
+        "batch_size": args.batch_size,
+        "final_test_acc": history[-1]["test_acc"],
+        "final_val_acc": history[-1]["val_acc"],
+        "best_val_epoch": best["epoch"],
+        "test_acc_at_best_val": best["test_acc"],
+        "peak_test_acc": max(r["test_acc"] for r in history),
+        "diverged": not np.isfinite(history[-1]["max_abs_weight"]),
+        "total_sec": time.perf_counter() - t0,
+        "config": {k: v for k, v in vars(args).items() if k not in ("out_dir", "save_model")},
+    }
+    if getattr(args, "save_model", None):
+        Path(args.save_model).parent.mkdir(parents=True, exist_ok=True)
+        torch.save(model.state_dict(), args.save_model)
+    if args.out_dir:
+        out_dir = Path(args.out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        with open(out_dir / "history.csv", "w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(history[0].keys()))
+            writer.writeheader()
+            writer.writerows(history)
+        with open(out_dir / "summary.json", "w") as f:
+            json.dump(summary, f, indent=2, default=str)
+        print(f"Saved {out_dir / 'history.csv'} and {out_dir / 'summary.json'}")
+    return model, history, summary
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Predictive-dendrite style ThreeQ demo.")
     parser.add_argument("--epochs", type=int, default=50)
@@ -1123,10 +1383,56 @@ if __name__ == "__main__":
     parser.add_argument("--barlow_lam", type=float, default=0.005,
                         help="Barlow Twins off-diagonal penalty weight lambda")
     parser.add_argument("--parttern", default="demo")
+    # ---- MNIST runs (--dataset mnist) ----
+    parser.add_argument("--mnist_data_dir", type=str, default=None,
+                        help="Folder holding MNIST/raw (default: <repo>/data)")
+    parser.add_argument("--eval_batch_size", type=int, default=1000)
+    parser.add_argument("--ws_lr_decay", type=float, default=1.0,
+                        help="Per-epoch weight-lr decay factor (official PDM: 0.95); MNIST path only")
+    parser.add_argument("--out_dir", type=str, default=None, help="MNIST path: where to write history.csv / summary.json")
+    parser.add_argument("--save_model", type=str, default=None, help="MNIST path: save the final state_dict here")
+    parser.add_argument("--shuffle_train_labels", action="store_true", help="MNIST path: sanity check with permuted training labels")
+    # ---- Opt-in parity switches: each one switches one difference to the PDM / threeq_clean behaviour ----
+    parser.add_argument("--x_lr", type=float, default=0.1,
+                        help="Increment step size (increment_when_update_u_with_increment); MNIST path only")
+    parser.add_argument("--x_lr_rule", type=str, default="constant",
+                        choices=["constant", "divide_by_loop_index", "divide_by_slow_loop_index"])
+    parser.add_argument("--x_lr_stop", type=float, default=0.02)
+    parser.add_argument("--x_lr_decay_multiplier", type=float, default=0.01)
+    parser.add_argument("--no_eb_gate", action="store_true",
+                        help="Do not multiply the backward error by gate(u) in increment mode")
+    parser.add_argument("--no_post_gate", action="store_true",
+                        help="Do not gate hidden post-synaptic errors by gate(x) in the weight update")
+    parser.add_argument("--gate_output_post", action="store_true",
+                        help="With post gating on, also gate the output layer (PDM use_gating=True)")
+    parser.add_argument("--output_relu", action="store_true", help="Apply ReLU to the output layer in free inference")
+    parser.add_argument("--reset_before_learn", action="store_true", help="Zero hidden states before each learn()")
+    parser.add_argument("--refresh_vs", action="store_true",
+                        help="Recompute v_f / v_b from the final relaxed state before the weight update")
+    parser.add_argument("--mean_dw", action="store_true", help="Batch-mean instead of batch-sum weight gradients")
+    parser.add_argument("--ws_lr_ff", type=float, default=None, help="Separate forward weight lr (default: --ws_lr)")
+    parser.add_argument("--ws_lr_fb", type=float, default=None, help="Separate backward weight lr (default: --ws_lr)")
+    parser.add_argument("--no_input_feedback_update", action="store_true", help="Never update W_b(0), as PDM")
+    parser.add_argument("--weight_init", type=str, default="default", choices=["default", "xavier_uniform"])
     args = parser.parse_args()
     dataset_name = _resolve_dataset_name(args)
     if dataset_name == "demo":
         run_demo(args)
+    elif dataset_name == "mnist":
+        _maybe_apply_dataset_defaults(args, dataset_name)
+        train_ds, val_ds, test_ds, input_dim, output_dim, meta = build_mnist_datasets(args.mnist_data_dir)
+        dataset_bundle = {
+            "name": "mnist",
+            "task_type": "classification",
+            "train_dataset": train_ds,
+            "val_dataset": val_ds,
+            "test_dataset": test_ds,
+            "input_dim": input_dim,
+            "output_dim": output_dim,
+            "meta": meta,
+        }
+        _maybe_adjust_dims(args, input_dim, output_dim, dataset_name=dataset_name)
+        train_mnist(args, dataset_bundle)
     else:
         _maybe_apply_dataset_defaults(args, dataset_name)
         dataset_bundle = _prepare_dataset_bundle(args, dataset_name)

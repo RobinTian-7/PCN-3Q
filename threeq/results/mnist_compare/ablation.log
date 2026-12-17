@@ -1,0 +1,20 @@
+18 runs, 18 to do, 3 workers x 2 threads
+[ok] threeq/results/mnist_compare/mnist/as_is+sequential/seed0
+[ok] threeq/results/mnist_compare/mnist/as_is+no_eb_gate/seed0
+[ok] threeq/results/mnist_compare/mnist/as_is+schedule/seed0
+[ok] threeq/results/mnist_compare/mnist/as_is+reset/seed0
+[ok] threeq/results/mnist_compare/mnist/as_is+refresh/seed0
+[ok] threeq/results/mnist_compare/mnist/as_is+no_post_gate/seed0
+[ok] threeq/results/mnist_compare/mnist/as_is+output_relu/seed0
+[ok] threeq/results/mnist_compare/mnist/as_is+lr_ff_fb/seed0
+[ok] threeq/results/mnist_compare/mnist/as_is+xavier/seed0
+[ok] threeq/results/mnist_compare/mnist/parity-schedule/seed0
+[ok] threeq/results/mnist_compare/mnist/parity-no_eb_gate/seed0
+[ok] threeq/results/mnist_compare/mnist/parity-sequential/seed0
+[ok] threeq/results/mnist_compare/mnist/parity-reset/seed0
+[ok] threeq/results/mnist_compare/mnist/parity-refresh/seed0
+[ok] threeq/results/mnist_compare/mnist/parity-no_post_gate/seed0
+[ok] threeq/results/mnist_compare/mnist/parity-output_relu/seed0
+[ok] threeq/results/mnist_compare/mnist/parity-lr_ff_fb/seed0
+[ok] threeq/results/mnist_compare/mnist/parity-xavier/seed0
+done: 18/18 ok

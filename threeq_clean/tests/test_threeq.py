@@ -354,3 +354,45 @@ def test_anti_collapse_reg_fn_hook_autograd_and_closed_form() -> None:
     assert len(diag.weight_pairs) == 2
     assert 0.0 <= diag.mean_dead_neuron_ratio <= 1.0
     assert 0.0 <= diag.mean_wf_wb_angle_deg <= 180.0
+
+
+def test_hidden_only_gating_leaves_output_layer_ungated() -> None:
+    """use_gating=True, gate_output=False gates hidden layers but keeps zero-target output units active."""
+    x = torch.tensor([[1.0, -0.5], [0.2, 0.8]])
+    y = torch.tensor([[1.0, 0.0], [0.0, 1.0]])  # one-hot with zero entries on output layer
+
+    def _make(use_gating: bool, gate_output: bool) -> ThreeQNetwork:
+        m = ThreeQNetwork(
+            dims=[2, 4, 2],
+            activation="relu",
+            output_activation="relu",
+            use_gating=use_gating,
+            gate_output=gate_output,
+            lr_ff=0.1,
+            lr_fb=0.1,
+            seed=7,
+        )
+        m.reset_state(batch_size=2, inputs=x)
+        # Unit 0 & 2 dead across batch; unit 1 & 3 active.
+        m.xs[1].copy_(torch.tensor([[0.0, 0.6, 0.0, 0.4], [0.0, 0.3, 0.0, 0.9]]))
+        m.xs[2].copy_(y)
+        m.update_predictions()
+        return m
+
+    m_none = _make(False, True)
+    m_full = _make(True, True)
+    m_hidden = _make(True, False)
+
+    d_none = m_none.update_weights()
+    d_full = m_full.update_weights()
+    d_hidden = m_hidden.update_weights()
+
+    # Hidden layer forward & feedback deltas match full gating (dead rows 0 & 2 strictly zeroed).
+    assert torch.allclose(d_hidden["dW_ff"][0], d_full["dW_ff"][0], atol=1e-7)
+    assert torch.allclose(d_hidden["dW_fb"][1], d_full["dW_fb"][1], atol=1e-7)
+    assert torch.allclose(d_hidden["dW_ff"][0][[0, 2]], torch.zeros_like(d_hidden["dW_ff"][0][[0, 2]]))
+    assert torch.allclose(d_hidden["dW_fb"][1][[0, 2]], torch.zeros_like(d_hidden["dW_fb"][1][[0, 2]]))
+
+    # Output layer delta matches ungated model and differs from full-gated model (which zeroes y==0 terms).
+    assert torch.allclose(d_hidden["dW_ff"][1], d_none["dW_ff"][1], atol=1e-7)
+    assert not torch.allclose(d_hidden["dW_ff"][1], d_full["dW_ff"][1], atol=1e-5)

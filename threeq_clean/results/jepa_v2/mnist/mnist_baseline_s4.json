@@ -1,0 +1,32 @@
+{
+  "method": "baseline",
+  "seed": 4,
+  "tag": "mnist",
+  "hp": {
+    "lam_var": 1.0,
+    "lam_cov": 0.1,
+    "target_std": 0.25,
+    "reg_lr": 0.003,
+    "reg_decay": false,
+    "augment": "mask",
+    "aug_strength": 0.25,
+    "ema_decay": 0.99,
+    "predictor_lr": 0.05,
+    "w_pred": 1.0,
+    "sig_std": 0.25,
+    "sig_center": true,
+    "sig_reg_lr": 0.003
+  },
+  "final_val": 0.8197000026702881,
+  "best_val": 0.8206999897956848,
+  "best_val_epoch": 14,
+  "sec": 87.3,
+  "csv": "threeq_clean/results/jepa_v2/mnist/mnist_baseline_s4.csv",
+  "final_test": 0.826200008392334,
+  "test_at_best_val": 0.829200029373169,
+  "train_acc": 0.8240799903869629,
+  "dead": 0.0,
+  "zero": 0.08270759880542755,
+  "var": 0.0003941873146686703,
+  "angle": 58.95878714200786
+}
